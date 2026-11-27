@@ -11,12 +11,27 @@ using System.Text;
 
 namespace Services.Services
 {
+    /// <summary>
+    /// Implementation of the publication management service (<see cref="ITitleService"/>) using Entity Framework Core and AutoMapper.
+    /// </summary>
+    /// <remarks>
+    /// Inherits from <see cref="BaseService"/>, obtaining instances of the database context (<see cref="MyDbContext"/>) and mapper (<see cref="IMapper"/>).
+    /// </remarks>
     public class TitleService : BaseService, ITitleService
     {
+        /// <summary>
+        /// Initializes a new instance of the <see cref="TitleService"/> class.
+        /// </summary>
+        /// <param name="mapper">AutoMapper instance used for converting between entities and DTOs.</param>
+        /// <param name="dbContext">Entity Framework Core database context.</param>
         public TitleService(IMapper mapper, MyDbContext dbContext) : base(mapper, dbContext)
         {
         }
 
+        /// <inheritdoc />
+        /// <remarks>
+        /// Uses <c>AsNoTracking()</c> and eager loading (<c>Include</c>) for the authors collection and publisher entity.
+        /// </remarks>
         public async Task<TitleDTO> GetTitleAsync(int titleId)
         {
             if (titleId <= 0) 
@@ -39,6 +54,7 @@ namespace Services.Services
             return _mapper.Map<TitleDTO>(title);
         }
 
+        /// <inheritdoc />
         public async Task<IList<TitleLookupDTO>> GetTitlesAsync(int page, int pageSize)
         {
             var pageBegin = page * pageSize;
@@ -52,7 +68,8 @@ namespace Services.Services
             return _mapper.Map<IList<TitleLookupDTO>>(titles);
 
         }
-
+        
+        /// <inheritdoc />
         public async Task<IList<TitleLookupDTO>> GetTitlesByAuthorAsync(int page, int pageSize, int authorId)
         {
             if (authorId <= 0)
@@ -78,6 +95,7 @@ namespace Services.Services
             return _mapper.Map<IList<TitleLookupDTO>>(titles);
         }
 
+        /// <inheritdoc />
         public async Task<IList<TitleLookupDTO>> GetTitlesByPublisherAsync(int page, int pageSize, int publisherId)
         {
             if (publisherId <= 0)
@@ -103,6 +121,10 @@ namespace Services.Services
             return _mapper.Map<IList<TitleLookupDTO>>(titles);
         }
 
+        /// <inheritdoc />
+        /// <remarks>
+        /// The genres collection from the DTO is joined into a single slash-delimited string (<c>/</c>) before persisting to the <see cref="Title"/> entity.
+        /// </remarks>
         public async Task<int> AddTitleAsync(CreateTitleDTO createTitleDto)
         {
             if (createTitleDto == null)
@@ -175,6 +197,10 @@ namespace Services.Services
             return title.TitleId;
         }
 
+        /// <inheritdoc />
+        /// <remarks>
+        /// The many-to-many relationship with authors is updated by clearing the existing <c>title.Authors</c> collection and reassigning the verified entities.
+        /// </remarks>
         public async Task UpdateTitleAsync(UpdateTitleDTO updateTitleDto)
         {
             if (updateTitleDto == null)
@@ -256,6 +282,10 @@ namespace Services.Services
 
         }
 
+        /// <inheritdoc />
+        /// <remarks>
+        /// Executed directly on the database side using <c>ExecuteDeleteAsync()</c> without loading the entity into memory first.
+        /// </remarks>
         public async Task DeleteTitleAsync(int titleId)
         {
             if (titleId <= 0)

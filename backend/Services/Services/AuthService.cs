@@ -12,12 +12,21 @@ using System.Text;
 
 namespace Services.Services
 {
+    /// <summary>
+    /// Implementation of the authentication service (<see cref="IAuthService"/>) using ASP.NET Core Identity and JSON Web Tokens (JWT).
+    /// </summary>
     public class AuthService : IAuthService
     {
         private readonly UserManager<User> _userManager;
         private readonly RoleManager<IdentityRole> _roleManager;
         private readonly IConfiguration _configuration;
 
+        /// <summary>
+        /// Initializes a new instance of the <see cref="AuthService"/> class.
+        /// </summary>
+        /// <param name="userManager">ASP.NET Core Identity manager for handling <see cref="User"/> accounts.</param>
+        /// <param name="roleManager">ASP.NET Core Identity manager for handling <see cref="IdentityRole"/> assignments.</param>
+        /// <param name="configuration">Application configuration provider used to read JWT settings (<c>Jwt:Key</c>, <c>Jwt:Issuer</c>, <c>Jwt:Audience</c>).</param>
         public AuthService(
             UserManager<User> userManager,
             RoleManager<IdentityRole> roleManager,
@@ -28,6 +37,11 @@ namespace Services.Services
             _configuration = configuration;
         }
 
+        /// <inheritdoc />
+        /// <remarks>
+        /// Automatically creates the default <c>reader</c> role if it does not exist yet and assigns it to the newly registered user. 
+        /// Performs a rollback (deletes the created user) if role assignment fails.
+        /// </remarks>
         public async Task<IdentityResult> RegisterAsync(RegisterDto dto)
         {
             if (dto == null || string.IsNullOrWhiteSpace(dto.Email) || string.IsNullOrWhiteSpace(dto.Password))
@@ -51,7 +65,7 @@ namespace Services.Services
                 });
             }
 
-            // gdyby rola nie została wcześniej utworzona przez seeder
+            // Fallback in case the role was not pre-created by the seeder
             if (!await _roleManager.RoleExistsAsync("reader"))
             {
                 await _roleManager.CreateAsync(new IdentityRole("reader"));
@@ -72,7 +86,7 @@ namespace Services.Services
             var roleResult = await _userManager.AddToRoleAsync(user, "reader");
             if (!roleResult.Succeeded)
             {
-                // Wycofanie utworzenia użytkownika, jeśli nie udało się przypisać roli
+                // Roll back user creation if role assignment fails
                 await _userManager.DeleteAsync(user);
                 return roleResult;
             }
@@ -80,6 +94,8 @@ namespace Services.Services
             return IdentityResult.Success;
         }
 
+        /// <inheritdoc />
+        /// <exception cref="InvalidOperationException">Thrown when the user account is temporarily locked out or JWT configuration is invalid.</exception>
         public async Task<AuthResponseDto?> LoginAsync(LoginDto dto)
         {
             if (dto == null || string.IsNullOrWhiteSpace(dto.Email) || string.IsNullOrWhiteSpace(dto.Password))
@@ -93,7 +109,7 @@ namespace Services.Services
                 return null;
             }
 
-            // Sprawdzenie, czy konto nie jest zablokowane
+            // Check if the account is locked out
             if (await _userManager.IsLockedOutAsync(user))
             {
                 throw new InvalidOperationException("Konto jest tymczasowo zablokowane.");
@@ -116,6 +132,13 @@ namespace Services.Services
             };
         }
 
+        /// <summary>
+        /// Generates a signed HMAC-SHA256 JWT token valid for 3 hours containing the user's ID, email, JTI, and role claims.
+        /// </summary>
+        /// <param name="user">The authenticated <see cref="User"/> entity.</param>
+        /// <param name="roles">List of role names assigned to the user.</param>
+        /// <returns>A serialized JWT token string.</returns>
+        /// <exception cref="InvalidOperationException">Thrown when <c>Jwt:Key</c> is missing or shorter than 32 bytes.</exception>
         private string GenerateJwtToken(User user, IList<string> roles)
         {
             var jwtKey = _configuration["Jwt:Key"];

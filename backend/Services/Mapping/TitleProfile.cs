@@ -4,8 +4,20 @@ using Services.DTOs.TitleDTOs;
 
 namespace Services.Mapping;
 
+/// <summary>
+/// AutoMapper profile defining object-to-object mapping configurations between the <see cref="Title"/> entity and its corresponding DTOs.
+/// </summary>
 public class TitleProfile : Profile
 {
+    /// <summary>
+    /// Initializes a new instance of the <see cref="TitleProfile"/> class and configures mapping rules for title models.
+    /// </summary>
+    /// <remarks>
+    /// Handles bidirectional conversion of literary genres between the slash-delimited string format (<c>genreA/genreB/...</c>) 
+    /// stored in <see cref="Title.Genres"/> and the <see cref="IList{T}"/> collection used in DTOs. 
+    /// Navigation properties and foreign keys are ignored during write mappings (<see cref="CreateTitleDTO"/>, <see cref="UpdateTitleDTO"/>) 
+    /// as they are managed explicitly in the service layer.
+    /// </remarks>
     public TitleProfile()
     {
         CreateMap<Title, TitleLookupDTO>()
