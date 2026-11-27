@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Services.DTOs.PieceDTOs;
 using Services.Interfaces;
 
@@ -20,6 +21,7 @@ namespace main.Controllers
         // - 200 OK: lista IList<PieceLookupDTO>
         // - 400 BadRequest: niepoprawne parametry paginacji lub titleId
         [HttpGet]
+        [Authorize(Roles = "reader, librarian")]
         public IActionResult Index([FromQuery] int? titleId, [FromQuery] int page = 0, [FromQuery] int pageSize = 20)
         {
             try
@@ -42,6 +44,7 @@ namespace main.Controllers
         // - 400 BadRequest: niepoprawne pieceId (<= 0)
         // - 404 NotFound: brak obiektu (gdy ID nie istnieje w bazie)
         [HttpGet("{pieceId:int}")]
+        [Authorize(Roles = "reader, librarian")]
         public IActionResult Details(int pieceId)
         {
             try
@@ -62,6 +65,7 @@ namespace main.Controllers
         // - 404 NotFound: brak wskazanego tytułu (gdy serwis zwróci 0)
         // - 409 Conflict: błąd zapisu / naruszenie ograniczeń bazy
         [HttpPost]
+        [Authorize(Roles = "librarian")]
         public IActionResult Create([FromQuery] int? titleId, [FromBody] CreatePieceDTO? createPieceDto)
         {
             if (createPieceDto == null) return BadRequest("Dane egzemplarza są wymagane.");
@@ -99,6 +103,7 @@ namespace main.Controllers
         // - 404 NotFound: brak obiektu (gdy egzemplarz o danym pieceId nie istnieje)
         // - 409 Conflict: konflikt stanu biznesowego (np. próba zmiany stanu na Free przy aktywnym wypożyczeniu)
         [HttpPut("{pieceId:int?}")]
+        [Authorize(Roles = "librarian")]
         public IActionResult Update(int? pieceId, [FromBody] UpdatePieceDTO? updatePieceDto)
         {
             if (pieceId == null || updatePieceDto == null) return BadRequest("Id egzemplarza oraz dane aktualizacji są wymagane.");
@@ -134,6 +139,7 @@ namespace main.Controllers
         // - 404 NotFound: rekord o danym ID nie istnieje
         // - 409 Conflict: egzemplarz posiada historię wypożyczeń
         [HttpDelete("{pieceId:int?}")]
+        [Authorize(Roles = "librarian")]
         public IActionResult Delete(int? pieceId)
         {
             if (pieceId == null)

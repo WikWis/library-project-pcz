@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Services.DTOs.TitleDTOs;
 using Services.Interfaces;
 
@@ -58,6 +59,7 @@ public class TitleController : ControllerBase
     // - 200 OK: obiekt TitleDTO
     // - 404 NotFound: brak obiektu (gdy ID nie istnieje w bazie)
     [HttpGet("{titleId:int}")]
+    [Authorize(Roles = "reader, librarian")]
     public async Task<IActionResult> Details(int titleId)
     {
         try 
@@ -81,6 +83,7 @@ public class TitleController : ControllerBase
     // - 400 BadRequest: brak obiektu (gdy createTitleDto to null)
     // - 404 NotFound: brak wydawcy lub autora w bazie
     [HttpPost]
+    [Authorize(Roles = "librarian")]
     public async Task<IActionResult> Create([FromBody] CreateTitleDTO? createTitleDto)
     {
         if (createTitleDto == null)
@@ -113,6 +116,7 @@ public class TitleController : ControllerBase
     // - 400 BadRequest: brak obiektu
     // - 404 NotFound: brak obiektu (gdy tytuł o danym titleId nie istnieje)
     [HttpPut("{titleId:int}")]
+    [Authorize(Roles = "librarian")]
     public async Task<IActionResult> Update(int titleId, [FromBody] CreateTitleDTO? createTitleDto)
     {
         if (createTitleDto == null)
@@ -158,6 +162,7 @@ public class TitleController : ControllerBase
     // - 400 BadRequest: brak obiektu (gdy titleId to null)
     // - 404 NotFound: brak obiektu (gdy rekord o danym ID nie istnieje)
     [HttpDelete("{titleId:int}")]
+    [Authorize(Roles = "librarian")]
     public async Task<IActionResult> Delete(int titleId)
     {
         try
