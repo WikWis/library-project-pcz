@@ -10,13 +10,27 @@ using System.Text;
 
 namespace Services.Services
 {
+    /// <summary>
+    /// Implementation of the physical copy management service (<see cref="IPieceService"/>) using Entity Framework Core and AutoMapper.
+    /// </summary>
+    /// <remarks>
+    /// Inherits from <see cref="BaseService"/>, obtaining instances of the database context (<see cref="MyDbContext"/>) and mapper (<see cref="IMapper"/>).
+    /// </remarks>
     public class PieceService : BaseService, IPieceService
     {
+        /// <summary>
+        /// Initializes a new instance of the <see cref="PieceService"/> class.
+        /// </summary>
+        /// <param name="mapper">AutoMapper instance used for converting between entities and DTOs.</param>
+        /// <param name="dbContext">Entity Framework Core database context.</param>
         public PieceService(IMapper mapper, MyDbContext dbContext) : base(mapper, dbContext)
         {
-
         }
 
+        /// <inheritdoc />
+        /// <remarks>
+        /// Uses <c>AsNoTracking()</c> and eager loading (<c>Include</c>) for <see cref="Piece.BorrowingHistory"/> and <see cref="Piece.Title"/>.
+        /// </remarks>
         public PieceDTO? GetPiece(int pieceId)
         {
             if (pieceId <= 0)
@@ -31,6 +45,7 @@ namespace Services.Services
             return piece == null ? null : _mapper.Map<PieceDTO>(piece);
         }
 
+        /// <inheritdoc />
         public IList<PieceLookupDTO> GetPieces(int page, int pageSize)
         {
             var pageBegin = page * pageSize;
@@ -44,6 +59,7 @@ namespace Services.Services
             return _mapper.Map<IList<PieceLookupDTO>>(pieces);
         }
 
+        /// <inheritdoc />
         public IList<PieceLookupDTO> GetPiecesByTitle(int page, int pageSize, int titleId)
         {
             if (titleId <= 0)
@@ -61,6 +77,7 @@ namespace Services.Services
             return _mapper.Map<IList<PieceLookupDTO>>(pieces);
         }
 
+        /// <inheritdoc />
         public int AddPiece(int titleId, CreatePieceDTO createPieceDto)
         {
             if (createPieceDto == null)
@@ -68,7 +85,7 @@ namespace Services.Services
 
             if (createPieceDto.TitleId <= 0)
                 throw new ArgumentException("Id tytułu musi być większe od 0.", nameof(createPieceDto.TitleId));
-            
+
             if (!Enum.IsDefined(typeof(PieceState), createPieceDto.State))
                 throw new ArgumentException("Nieprawidłowy stan egzemplarza.", nameof(createPieceDto.State));
 
@@ -93,6 +110,7 @@ namespace Services.Services
             }
         }
 
+        /// <inheritdoc />
         public bool UpdatePiece(UpdatePieceDTO updatePieceDto)
         {
             if (updatePieceDto == null)
@@ -129,6 +147,10 @@ namespace Services.Services
             }
         }
 
+        /// <inheritdoc />
+        /// <remarks>
+        /// Checks for any linked <see cref="Borrowing"/> records before removing the entity to preserve referential integrity.
+        /// </remarks>
         public bool DeletePiece(int pieceId)
         {
             if (pieceId <= 0)
