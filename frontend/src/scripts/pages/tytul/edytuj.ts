@@ -1,11 +1,14 @@
 import type {TitleDTO} from "../../../dto/title/title-dto.ts";
 import type {UpdateTitleDTO} from "../../../dto/title/update-title-dto.ts";
 import type {AuthorLookupDTO} from "../../../dto/author/author-lookup-dto.ts";
+import type {PublisherLookupDTO} from "../../../dto/publisher/publisher-lookup-dto.ts";
+
 import {AuthorService, type AuthorServiceInterface} from "../../../services/author-service.ts";
 import {PublisherService, type PublisherServiceInterface} from "../../../services/publisher-service.ts";
-import type {PublisherLookupDTO} from "../../../dto/publisher/publisher-lookup-dto.ts";
+
 import {renderAuthorCheckboxes} from "../../renderers/author/author-checkbox-render.ts";
 import {renderPublisherCheckboxes} from "../../renderers/publisher/publisher-checbkox-render.ts";
+
 import {InputValidSubject} from "../../alert/input/input-valid-subject.ts";
 import {InputValidObserver} from "../../alert/input/input-valid-observer.ts";
 import {TitleUpdateSubject} from "../../alert/title/title-update-subject.ts";
@@ -13,218 +16,259 @@ import {TitleDetailsSubject} from "../../alert/title/title-details-subject.ts";
 import {SaveObserver} from "../../alert/save/save-observer.ts";
 import {DetailsObserver} from "../../alert/details/details-observer.ts";
 
+// DOM elements
+interface TitleFormElements {
+    nameInput: HTMLInputElement;
+    dateOfPublishingInput: HTMLInputElement;
+    isbnInput: HTMLInputElement;
+    authorsCheckboxList: HTMLDivElement;
+    publisherCheckboxList: HTMLDivElement;
+    submitButton: HTMLButtonElement;
+    successAlert: HTMLDivElement;
+    errorAlert: HTMLDivElement;
+    notFoundMessage: HTMLDivElement;
+    content: HTMLDivElement;
+}
 
-const params: URLSearchParams = new URLSearchParams(window.location.search);
-const pathId: string | null = params.get("id");
+function getFormElements(): TitleFormElements {
+    const elements = {
+        nameInput: document.querySelector<HTMLInputElement>("#title-name-input"),
+        dateOfPublishingInput: document.querySelector<HTMLInputElement>("#title-date-of-publishing-input"),
+        isbnInput: document.querySelector<HTMLInputElement>("#title-isbn-input"),
+        authorsCheckboxList: document.querySelector<HTMLDivElement>("#authors-checkbox-list"),
+        publisherCheckboxList: document.querySelector<HTMLDivElement>("#publisher-checkbox-list"),
+        submitButton: document.querySelector<HTMLButtonElement>("#submit-title-button"),
+        successAlert: document.querySelector<HTMLDivElement>("#title-success-alert"),
+        errorAlert: document.querySelector<HTMLDivElement>("#title-danger-alert"),
+        notFoundMessage: document.querySelector<HTMLDivElement>("#not-found-message"),
+        content: document.querySelector<HTMLDivElement>("#content"),
+    };
 
-const titleNameInput: HTMLInputElement | null = document.querySelector<HTMLInputElement>('#title-name-input');
-const titleDateOfPublishingInput: HTMLInputElement | null = document.querySelector<HTMLInputElement>('#title-date-of-publishing-input');
-const titleISBNInput: HTMLInputElement | null = document.querySelector<HTMLInputElement>('#title-isbn-input');
+    if (Object.values(elements).some(element => element === null)) {
+        throw new Error("Not every element is present!");
+    }
 
-const authorsCheckboxList: HTMLDivElement | null = document.querySelector<HTMLDivElement>('#authors-checkbox-list');
-const publisherCheckboxList: HTMLDivElement | null = document.querySelector<HTMLDivElement>('#publisher-checkbox-list');
+    return elements as TitleFormElements;
+}
 
-const submitTitleButton: HTMLButtonElement | null = document.querySelector<HTMLButtonElement>('#submit-title-button');
+// Visibility management
+function showNotFoundMessage(elements: TitleFormElements): void {
+    elements.notFoundMessage.hidden = false;
+    elements.content.hidden = true;
+}
 
-const creationSuccessAlert: HTMLDivElement | null = document.querySelector<HTMLDivElement>("#title-success-alert");
-const errorAlert: HTMLDivElement | null = document.querySelector<HTMLDivElement>("#title-danger-alert");
+function showTitleContent(elements: TitleFormElements): void {
+    elements.notFoundMessage.hidden = true;
+    elements.content.hidden = false;
+}
 
-const notFoundMessageDiv: HTMLDivElement | null = document.querySelector<HTMLDivElement>("#not-found-message");
-const contentDiv: HTMLDivElement | null = document.querySelector<HTMLDivElement>("#content");
+// Pagination
+async function getAllPages<T>(fetchPage: (page: Number, pageSize: Number) => Promise<T[]>, pageSize = 100): Promise<T[]> {
+    const items: T[] = [];
 
+    let page: Number = 0;
+    let result: T[];
 
-function createTitleDTO(
-    id: Number,
-    titleNameInput: HTMLInputElement,
-    titleDateOfPublishingInput: HTMLInputElement,
-    titleISBNInput: HTMLInputElement,
-    titleSelectedGenres: HTMLInputElement[],
-    titleSelectedAuthors: HTMLInputElement[],
-    titleSelectedPublisher: HTMLInputElement | null
-): UpdateTitleDTO {
+    do {
+        result = await fetchPage(page.valueOf(), pageSize);
+        items.push(...result);
+        page = page.valueOf() + 1;
+    } while (result.length > 0);
 
-    const publisher = titleSelectedPublisher ?
-        {
-            publisherId: Number.parseInt(titleSelectedPublisher.value),
-            name: "",
-        } : null;
-
-    return {
-        titleId: id,
-        name: titleNameInput.value.trim(),
-        dateOfPublishing: titleDateOfPublishingInput.valueAsDate!.toISOString().slice(0, 10),
-        isbn: Number.parseInt(titleISBNInput.value),
-        genres: titleSelectedGenres.map(genre => genre.value),
-        authors: titleSelectedAuthors.map(author => {
-            return {
-                authorId: Number.parseInt(author.value),
-                name: "",
-                surname: "",
-            } as AuthorLookupDTO;
-        }),
-        publisher: publisher,
-    } as UpdateTitleDTO;
+    return items;
 }
 
 async function getAllAuthors(pageSize = 100): Promise<AuthorLookupDTO[]> {
     const authorService: AuthorServiceInterface = new AuthorService();
 
-    const authors: AuthorLookupDTO[] = [];
-    let page: Number = 0;
-    let result: AuthorLookupDTO[];
-    do {
-        result = await authorService.Index(undefined, page, pageSize);
-        authors.push(...result);
-        page = page.valueOf() + 1;
-    } while (result.length != 0);
-
-    return authors;
+    return getAllPages(
+        (page: Number, size: Number): Promise<AuthorLookupDTO[]> => authorService.Index(undefined, page, size),
+        pageSize
+    );
 }
 
 async function getAllPublishers(pageSize = 100): Promise<PublisherLookupDTO[]> {
     const publisherService: PublisherServiceInterface = new PublisherService();
 
-    const publishers: PublisherLookupDTO[] = [];
-    let page: Number = 0;
-    let result: PublisherLookupDTO[];
-    do {
-        result = await publisherService.Index(page, pageSize);
-        publishers.push(...result);
-        page = page.valueOf() + 1;
-    } while (result.length != 0);
-
-    return publishers;
+    return getAllPages(
+        (page: Number, size: Number): Promise<PublisherLookupDTO[]> => publisherService.Index(page, size),
+        pageSize
+    );
 }
 
-function fillTitleInputs(titleDto: TitleDTO): void {
-    // Filling basic inputs
-    titleNameInput!.value = titleDto.name;
-    titleDateOfPublishingInput!.value = titleDto.dateOfPublishing.toString().slice(0, 10);
-    titleISBNInput!.value = titleDto.isbn.toString();
+// Checkbox management
+async function loadCheckboxes(elements: TitleFormElements): Promise<void> {
+    const [authors, publishers] = await Promise.all([
+        getAllAuthors(),
+        getAllPublishers(),
+    ]);
 
-    // Selecting genres
-    const selectedGenres = new Set(titleDto.genres);
+    elements.authorsCheckboxList.innerHTML = renderAuthorCheckboxes(authors);
+    elements.publisherCheckboxList.innerHTML = renderPublisherCheckboxes(publishers);
+}
 
-    const genreCheckboxes = Array.from(
-        document.querySelectorAll<HTMLInputElement>('input[id^="title-genre-input-"]')
-    );
+function getSelectedGenres(): HTMLInputElement[] {
+    return Array.from(document.querySelectorAll<HTMLInputElement>('input[id^="title-genre-input-"]:checked'));
+}
 
-    genreCheckboxes.forEach(checkbox => {
+function getSelectedAuthors(): HTMLInputElement[] {
+    return Array.from(document.querySelectorAll<HTMLInputElement>('input[name="authorId"]:checked'));
+}
+
+function getSelectedPublisher(): HTMLInputElement | null {
+    return document.querySelector<HTMLInputElement>('input[name="publisherId"]:checked');
+}
+
+function fillTitleInputs(title: TitleDTO, elements: TitleFormElements): void {
+    // Basic inputs
+    elements.nameInput.value = title.name;
+    elements.dateOfPublishingInput.value = title.dateOfPublishing.toString().slice(0, 10);
+    elements.isbnInput.value = title.isbn.toString();
+
+    // Genres
+    const selectedGenres = new Set(title.genres);
+
+    document.querySelectorAll<HTMLInputElement>('input[id^="title-genre-input-"]').forEach(checkbox => {
         checkbox.checked = selectedGenres.has(checkbox.value);
     });
 
-    // Selecting authors
-    const selectedAuthors = new Set(
-        titleDto.authors.map(author => author.authorId)
-    );
+    // Authors
+    const selectedAuthors = new Set(title.authors.map(author => author.authorId));
 
-    const authorCheckboxes: HTMLInputElement[] = Array.from(
-        document.querySelectorAll<HTMLInputElement>('input[name="authorId"]')
-    );
-
-    authorCheckboxes.forEach(checkbox => {
-        checkbox.checked = selectedAuthors.has(Number.parseInt(checkbox.value));
+    document.querySelectorAll<HTMLInputElement>('input[name="authorId"]').forEach(checkbox => {
+        checkbox.checked = selectedAuthors.has(Number(checkbox.value));
     });
 
-    // Selecting publisher
-    const publisherCheckboxes = Array.from(
-        document.querySelectorAll<HTMLInputElement>('input[name="publisherId"]')
-    );
-
-    publisherCheckboxes.forEach(checkbox => {
-        checkbox.checked = titleDto.publisher !== null && Number(checkbox.value) === titleDto.publisher.publisherId;
+    // Publisher
+    document.querySelectorAll<HTMLInputElement>('input[name="publisherId"]').forEach(checkbox => {
+        checkbox.checked =
+            title.publisher !== null &&
+            Number(checkbox.value) === title.publisher.publisherId;
     });
 }
 
-export async function init(): Promise<void> {
+// DTO creation
+function createTitleDTO(id: Number, elements: TitleFormElements): UpdateTitleDTO {
+    const selectedPublisher: HTMLInputElement | null = getSelectedPublisher();
 
-    if (!titleNameInput || !titleDateOfPublishingInput || !titleISBNInput || !submitTitleButton || !creationSuccessAlert || !errorAlert || !notFoundMessageDiv || !contentDiv) {
-        throw new Error("Not every element is present!");
-    }
+    return {
+        titleId: id.valueOf(),
+        name: elements.nameInput.value.trim(),
+        dateOfPublishing: elements.dateOfPublishingInput.value,
+        isbn: Number.parseInt(elements.isbnInput.value, 10),
 
-    // Getting title ID
-    const id: Number = Number.parseInt(pathId ?? "0");
-    if (id === 0 || isNaN(id.valueOf())) {
-        notFoundMessageDiv.hidden = false;
-        contentDiv.hidden = true;
-        return;
-    }
+        genres: getSelectedGenres().map(genre => genre.value),
 
-    // Getting authors and publishers
-    authorsCheckboxList!.innerHTML = renderAuthorCheckboxes(await getAllAuthors());
-    publisherCheckboxList!.innerHTML = renderPublisherCheckboxes(await getAllPublishers());
+        authors: getSelectedAuthors().map(author => ({
+            authorId: Number.parseInt(author.value, 10),
+            name: "",
+            surname: "",
+        })),
 
-    // Getting title details
-    const titleDetailsSubject: TitleDetailsSubject = new TitleDetailsSubject();
-    const titleDetailsObserver = new DetailsObserver<TitleDTO | undefined>((titleDto) => {
-            if (titleDto === undefined) {
-                notFoundMessageDiv.hidden = false;
-                contentDiv.hidden = true;
-                return;
+        publisher: selectedPublisher
+            ? {
+                publisherId: Number.parseInt(selectedPublisher.value, 10),
+                name: "",
             }
+            : null,
+    };
+}
 
-            fillTitleInputs(titleDto);
+// Subject and Observer configuration
+function setupDetailsObserver(elements: TitleFormElements): TitleDetailsSubject {
+    const subject = new TitleDetailsSubject();
 
-            notFoundMessageDiv.hidden = true;
-            contentDiv.hidden = false;
+    const observer = new DetailsObserver<TitleDTO | undefined>(title => {
+        if (!title) {
+            showNotFoundMessage(elements);
+            return;
         }
-    );
-    titleDetailsSubject.attach(titleDetailsObserver);
-    const titleDto: TitleDTO | undefined = await titleDetailsSubject.getDetailsElement(id);
-    if (titleDto === undefined) {
-        return;
-    }
 
-    // Showing content
-    notFoundMessageDiv.hidden = true;
-    contentDiv.hidden = false;
-
-    // Preparing title update
-    const titleUpdateSubject: TitleUpdateSubject = new TitleUpdateSubject();
-    const titleUpdateObserver: SaveObserver = new SaveObserver((wasTitleUpdated: Boolean) => {
-        creationSuccessAlert.classList.toggle("d-none", !wasTitleUpdated);
-        errorAlert.classList.toggle("d-none", wasTitleUpdated.valueOf());
-
+        fillTitleInputs(title, elements);
+        showTitleContent(elements);
     });
-    titleUpdateSubject.attach(titleUpdateObserver);
 
-    // Input validation
-    const inputValidSubject: InputValidSubject = new InputValidSubject();
-    const inputValidationObserver: InputValidObserver = new InputValidObserver((areInputsValid: Boolean) => {
+    subject.attach(observer);
+
+    return subject;
+}
+
+function setupUpdateSubject(elements: TitleFormElements): TitleUpdateSubject {
+    const subject = new TitleUpdateSubject();
+
+    const observer = new SaveObserver((wasTitleUpdated: Boolean) => {
+        elements.successAlert.classList.toggle("d-none", !wasTitleUpdated);
+        elements.errorAlert.classList.toggle("d-none", wasTitleUpdated.valueOf());
+    });
+
+    subject.attach(observer);
+
+    return subject;
+}
+
+function setupValidationSubject(elements: TitleFormElements): InputValidSubject {
+    const subject = new InputValidSubject();
+
+    const observer = new InputValidObserver((areInputsValid: Boolean) => {
         if (!areInputsValid) {
-            errorAlert.classList.toggle("d-none", areInputsValid);
+            elements.errorAlert.classList.remove("d-none");
         }
     });
-    inputValidSubject.attach(inputValidationObserver);
 
-    // Submit title
-    submitTitleButton.onclick = async () => {
-        // Get checkbox inputs
-        const titleSelectedGenres: HTMLInputElement[] = Array.from(document.querySelectorAll<HTMLInputElement>('input[id^="title-genre-input-"]:checked'));
-        const titleSelectedAuthors: HTMLInputElement[] = Array.from(document.querySelectorAll<HTMLInputElement>('input[name="authorId"]:checked'));
-        const titleSelectedPublisher: HTMLInputElement | null = document.querySelector<HTMLInputElement>('input[name="publisherId"]:checked');
+    subject.attach(observer);
 
-        // Validate inputs
-        const areInputsValid: boolean = inputValidSubject.areInputsValid([
-            titleNameInput,
-            titleDateOfPublishingInput,
-            titleISBNInput,
+    return subject;
+}
+
+// Form submission
+function setupSubmitButton(id: Number, elements: TitleFormElements, updateSubject: TitleUpdateSubject,
+                           validationSubject: InputValidSubject): void {
+    elements.submitButton.onclick = async (): Promise<void> => {
+        const areInputsValid = validationSubject.areInputsValid([
+            elements.nameInput,
+            elements.dateOfPublishingInput,
+            elements.isbnInput,
         ]);
+
         if (!areInputsValid) {
             return;
         }
 
-        // Update Title
-        const titleDto: UpdateTitleDTO = createTitleDTO(
-            id,
-            titleNameInput,
-            titleDateOfPublishingInput,
-            titleISBNInput,
-            titleSelectedGenres,
-            titleSelectedAuthors,
-            titleSelectedPublisher
-        );
-        await titleUpdateSubject.saveElement(titleDto);
-    };
+        const titleDto: UpdateTitleDTO = createTitleDTO(id, elements);
 
+        await updateSubject.saveElement(titleDto);
+    };
+}
+
+// Initialization
+export async function init(): Promise<void> {
+    const elements: TitleFormElements = getFormElements();
+
+    const params = new URLSearchParams(window.location.search);
+    const id: Number = Number.parseInt(params.get("id") ?? "", 10);
+    if (!Number.isInteger(id) || id.valueOf() <= 0) {
+        showNotFoundMessage(elements);
+        return;
+    }
+
+    // Load authors and publishers
+    await loadCheckboxes(elements);
+
+    // Get title details
+    const detailsSubject: TitleDetailsSubject = setupDetailsObserver(elements);
+
+    const title: TitleDTO | undefined = await detailsSubject.getDetailsElement(id);
+    if (!title) {
+        showNotFoundMessage(elements);
+        return;
+    }
+
+    // Prepare title update
+    const updateSubject: TitleUpdateSubject = setupUpdateSubject(elements);
+
+    // Prepare input validation
+    const validationSubject: InputValidSubject = setupValidationSubject(elements);
+
+    // Handle form submission
+    setupSubmitButton(id, elements, updateSubject, validationSubject);
 }

@@ -10,99 +10,146 @@ import {InputValidObserver} from "../../alert/input/input-valid-observer.ts";
 import {SaveObserver} from "../../alert/save/save-observer.ts";
 import {PublisherUpdateSubject} from "../../alert/publisher/publisher-update-subject.ts";
 
-
-const params: URLSearchParams = new URLSearchParams(window.location.search);
-const pathId: string | null = params.get("id");
-
-const nameInput: HTMLInputElement | null = document.querySelector<HTMLInputElement>('#publisher-name-input');
-
-const submitPublisherButton: HTMLButtonElement | null = document.querySelector<HTMLButtonElement>('#submit-publisher-button');
-
-const creationSuccessAlert: HTMLDivElement | null = document.querySelector<HTMLDivElement>("#publisher-success-alert");
-
-const errorAlert: HTMLDivElement | null = document.querySelector<HTMLDivElement>("#publisher-danger-alert");
-
-const notFoundMessageDiv: HTMLDivElement | null = document.querySelector<HTMLDivElement>("#not-found-message");
-
-const contentDiv: HTMLDivElement | null = document.querySelector<HTMLDivElement>("#content");
-
-
-function createPublisherDTO(id: number, nameInput: HTMLInputElement): UpdatePublisherDTO {
-    return {
-        publisherId: id,
-        name: nameInput.value.trim()
-    } as UpdatePublisherDTO;
+// DOM elements
+interface PublisherFormElements {
+    nameInput: HTMLInputElement;
+    submitButton: HTMLButtonElement;
+    successAlert: HTMLDivElement;
+    errorAlert: HTMLDivElement;
+    notFoundMessage: HTMLDivElement;
+    content: HTMLDivElement;
 }
 
+function getFormElements(): PublisherFormElements {
+    const elements = {
+        nameInput: document.querySelector<HTMLInputElement>("#publisher-name-input"),
+        submitButton: document.querySelector<HTMLButtonElement>("#submit-publisher-button"),
+        successAlert: document.querySelector<HTMLDivElement>("#publisher-success-alert"),
+        errorAlert: document.querySelector<HTMLDivElement>("#publisher-danger-alert"),
+        notFoundMessage: document.querySelector<HTMLDivElement>("#not-found-message"),
+        content: document.querySelector<HTMLDivElement>("#content"),
+    };
 
-export async function init(): Promise<void> {
-
-    if (nameInput === null || submitPublisherButton === null || creationSuccessAlert === null || errorAlert === null || notFoundMessageDiv === null || contentDiv === null) {
+    if (Object.values(elements).some(element => element === null)) {
         throw new Error("Not every element is present!");
     }
 
-    // Getting publisher details
-    const publisherDetailsSubject = new PublisherDetailsSubject();
-    const publisherDetailsObserver = new DetailsObserver<PublisherDTO | undefined>(
-        (publisherDto) => {
-            if (publisherDto === undefined) {
-                notFoundMessageDiv.hidden = false;
-                contentDiv.hidden = true;
-                return;
-            }
-            nameInput.value = publisherDto.name;
-            notFoundMessageDiv.hidden = true;
-            contentDiv.hidden = false;
+    return elements as PublisherFormElements;
+}
+
+// Visibility management
+function showNotFoundMessage(elements: PublisherFormElements): void {
+    elements.notFoundMessage.hidden = false;
+    elements.content.hidden = true;
+}
+
+function showPublisherContent(elements: PublisherFormElements): void {
+    elements.notFoundMessage.hidden = true;
+    elements.content.hidden = false;
+}
+
+// DTO creation
+function createPublisherDTO(id: Number, elements: PublisherFormElements): UpdatePublisherDTO {
+    return {
+        publisherId: id.valueOf(),
+        name: elements.nameInput.value.trim(),
+    };
+}
+
+// Subject and Observer configuration
+function setupDetailsObserver(elements: PublisherFormElements): PublisherDetailsSubject {
+    const subject = new PublisherDetailsSubject();
+
+    const observer = new DetailsObserver<PublisherDTO | undefined>(publisher => {
+        if (!publisher) {
+            showNotFoundMessage(elements);
+            return;
         }
-    );
-    publisherDetailsSubject.attach(publisherDetailsObserver);
 
-    const id: number = Number.parseInt(pathId ?? "", 10);
-    if (!Number.isInteger(id) || id <= 0) {
-        notFoundMessageDiv.hidden = false;
-        contentDiv.hidden = true;
-        return;
-    }
-    await publisherDetailsSubject.getDetailsElement(id);
-    if (!publisherDetailsSubject.gotElement) {
-        return;
-    }
+        elements.nameInput.value = publisher.name;
 
-    // Preparing publisher update
-    const publisherUpdateSubject: PublisherUpdateSubject = new PublisherUpdateSubject();
-    const publisherUpdateObserver: SaveObserver = new SaveObserver(
-        (wasPublisherUpdated: Boolean) => {
-            creationSuccessAlert.classList.toggle("d-none", !wasPublisherUpdated);
-            errorAlert.classList.toggle("d-none", wasPublisherUpdated.valueOf());
+        showPublisherContent(elements);
+    });
+
+    subject.attach(observer);
+
+    return subject;
+}
+
+function setupUpdateSubject(elements: PublisherFormElements): PublisherUpdateSubject {
+    const subject = new PublisherUpdateSubject();
+
+    const observer = new SaveObserver((wasPublisherUpdated: Boolean) => {
+        elements.successAlert.classList.toggle("d-none", !wasPublisherUpdated);
+        elements.errorAlert.classList.toggle("d-none", wasPublisherUpdated.valueOf());
+    });
+
+    subject.attach(observer);
+
+    return subject;
+}
+
+function setupValidationSubject(
+    elements: PublisherFormElements
+): InputValidSubject {
+    const subject = new InputValidSubject();
+
+    const observer = new InputValidObserver((areInputsValid: Boolean) => {
+        if (!areInputsValid) {
+            elements.errorAlert.classList.remove("d-none");
         }
-    );
-    publisherUpdateSubject.attach(publisherUpdateObserver);
+    });
 
-    // Input validation
-    const inputValidSubject: InputValidSubject = new InputValidSubject();
-    const inputValidationObserver: InputValidObserver = new InputValidObserver(
-        (areInputsValid: Boolean) => {
-            if (!areInputsValid) {
-                errorAlert.classList.toggle("d-none", areInputsValid);
-            }
-        }
-    );
+    subject.attach(observer);
 
-    inputValidSubject.attach(inputValidationObserver);
+    return subject;
+}
 
-    // Submit publisher
-
-    submitPublisherButton.onclick = async (): Promise<void> => {
-        const areInputsValid: boolean = inputValidSubject.areInputsValid([
-            nameInput
+// Form submission
+function setupSubmitButton(id: Number, elements: PublisherFormElements, updateSubject: PublisherUpdateSubject,
+                           validationSubject: InputValidSubject): void {
+    elements.submitButton.onclick = async (): Promise<void> => {
+        const areInputsValid = validationSubject.areInputsValid([
+            elements.nameInput,
         ]);
 
         if (!areInputsValid) {
             return;
         }
 
-        const publisherDTO: UpdatePublisherDTO =
-            createPublisherDTO(id, nameInput);
-        await publisherUpdateSubject.saveElement(publisherDTO);
+        const publisherDto = createPublisherDTO(id.valueOf(), elements);
+
+        await updateSubject.saveElement(publisherDto);
     };
+}
+
+// Initialization
+export async function init(): Promise<void> {
+    const elements: PublisherFormElements = getFormElements();
+
+    const params = new URLSearchParams(window.location.search);
+    const id: Number = Number.parseInt(params.get("id") ?? "", 10);
+
+    if (!Number.isInteger(id) || id.valueOf() <= 0) {
+        showNotFoundMessage(elements);
+        return;
+    }
+
+    // Get publisher details
+    const detailsSubject: PublisherDetailsSubject = setupDetailsObserver(elements);
+
+    await detailsSubject.getDetailsElement(id.valueOf());
+
+    if (!detailsSubject.gotElement) {
+        return;
+    }
+
+    // Prepare publisher update
+    const updateSubject: PublisherUpdateSubject = setupUpdateSubject(elements);
+
+    // Prepare input validation
+    const validationSubject: InputValidSubject = setupValidationSubject(elements);
+
+    // Handle form submission
+    setupSubmitButton(id, elements, updateSubject, validationSubject);
 }

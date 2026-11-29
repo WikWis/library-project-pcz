@@ -1,94 +1,146 @@
 import type {AuthorDTO} from "../../../dto/author/author-dto.ts";
+import type {UpdateAuthorDTO} from "../../../dto/author/update-author-dto.ts";
+
 import {InputValidSubject} from "../../alert/input/input-valid-subject.ts";
 import {InputValidObserver} from "../../alert/input/input-valid-observer.ts";
 import {SaveObserver} from "../../alert/save/save-observer.ts";
 import {AuthorUpdateSubject} from "../../alert/author/author-update-subject.ts";
-import type {UpdateAuthorDTO} from "../../../dto/author/update-author-dto.ts";
 import {DetailsObserver} from "../../alert/details/details-observer.ts";
 import {AuthorDetailsSubject} from "../../alert/author/author-details-subject.ts";
 
-const params: URLSearchParams = new URLSearchParams(window.location.search);
-const pathId: string | null = params.get("id");
-
-const nameInput: HTMLInputElement | null = document.querySelector<HTMLInputElement>('#author-name-input');
-const surnameInput: HTMLInputElement | null = document.querySelector<HTMLInputElement>('#author-surname-input');
-const submitAuthorButton: HTMLButtonElement | null = document.querySelector<HTMLButtonElement>('#submit-author-button');
-
-const creationSuccessAlert: HTMLDivElement | null = document.querySelector<HTMLDivElement>("#author-success-alert");
-const errorAlert: HTMLDivElement | null = document.querySelector<HTMLDivElement>("#author-danger-alert");
-
-const notFoundMessageDiv: HTMLDivElement | null = document.querySelector<HTMLDivElement>("#not-found-message")
-const contentDiv: HTMLDivElement | null = document.querySelector<HTMLDivElement>("#content")
-
-function createAuthorDTO(id: Number, nameInput: HTMLInputElement, surnameInput: HTMLInputElement): UpdateAuthorDTO {
-    return {
-        authorId: id,
-        name: nameInput.value.trim(),
-        surname: surnameInput.value.trim(),
-    } as UpdateAuthorDTO;
+// DOM elements
+interface AuthorFormElements {
+    nameInput: HTMLInputElement;
+    surnameInput: HTMLInputElement;
+    submitButton: HTMLButtonElement;
+    successAlert: HTMLDivElement;
+    errorAlert: HTMLDivElement;
+    notFoundMessage: HTMLDivElement;
+    content: HTMLDivElement;
 }
 
-export async function init(): Promise<void> {
+function getFormElements(): AuthorFormElements {
+    const elements = {
+        nameInput: document.querySelector<HTMLInputElement>("#author-name-input"),
+        surnameInput: document.querySelector<HTMLInputElement>("#author-surname-input"),
+        submitButton: document.querySelector<HTMLButtonElement>("#submit-author-button"),
+        successAlert: document.querySelector<HTMLDivElement>("#author-success-alert"),
+        errorAlert: document.querySelector<HTMLDivElement>("#author-danger-alert"),
+        notFoundMessage: document.querySelector<HTMLDivElement>("#not-found-message"),
+        content: document.querySelector<HTMLDivElement>("#content"),
+    };
 
-    if (nameInput === null || surnameInput === null || submitAuthorButton === null || creationSuccessAlert === null || errorAlert === null || notFoundMessageDiv === null || contentDiv === null) {
+    if (Object.values(elements).some(element => element === null)) {
         throw new Error("Not every element is present!");
     }
 
-    // Get Author Details
-    const authorDetailsSubject = new AuthorDetailsSubject();
-    const authorDetailsObserver = new DetailsObserver<AuthorDTO | undefined>((authorDto) => {
-            if (authorDto === undefined) {
-                notFoundMessageDiv.hidden = false;
-                contentDiv.hidden = true;
-                return;
-            }
-            nameInput.value = authorDto.name;
-            surnameInput.value = authorDto.surname;
-            notFoundMessageDiv.hidden = true;
-            contentDiv.hidden = false;
+    return elements as AuthorFormElements;
+}
+
+// DTO creation
+function createAuthorDTO(id: Number, elements: AuthorFormElements): UpdateAuthorDTO {
+    return {
+        authorId: id.valueOf(),
+        name: elements.nameInput!.value.trim(),
+        surname: elements.surnameInput!.value.trim(),
+    };
+}
+
+// Visibility management
+function showNotFoundMessage(elements: AuthorFormElements): void {
+    elements.notFoundMessage.hidden = false;
+    elements.content.hidden = true;
+}
+
+function showAuthorContent(elements: AuthorFormElements): void {
+    elements.notFoundMessage.hidden = true;
+    elements.content.hidden = false;
+}
+
+// Subject and Observer configuration
+function setupDetailsObserver(elements: AuthorFormElements): AuthorDetailsSubject {
+    const subject = new AuthorDetailsSubject();
+
+    const observer = new DetailsObserver<AuthorDTO | undefined>((author) => {
+        if (!author) {
+            showNotFoundMessage(elements);
+            return;
         }
-    );
-    authorDetailsSubject.attach(authorDetailsObserver);
-
-    const id: number = Number.parseInt(pathId ?? "", 10);
-    if (!Number.isInteger(id) || id <= 0) {
-        notFoundMessageDiv.hidden = false;
-        contentDiv.hidden = true;
-        return;
-    }
-    await authorDetailsSubject.getDetailsElement(id);
-    if (!authorDetailsSubject.gotElement) {
-        return;
-    }
-
-    // Preparing author update
-    const authorUpdateSubject: AuthorUpdateSubject = new AuthorUpdateSubject();
-    const authorUpdateObserver: SaveObserver = new SaveObserver((wasAuthorSaved: Boolean) => {
-        creationSuccessAlert.classList.toggle("d-none", !wasAuthorSaved);
-        errorAlert.classList.toggle("d-none", wasAuthorSaved.valueOf());
+        elements.nameInput.value = author.name;
+        elements.surnameInput.value = author.surname;
+        showAuthorContent(elements);
     });
-    authorUpdateSubject.attach(authorUpdateObserver);
 
-    // Input validation
-    const inputValidSubject: InputValidSubject = new InputValidSubject();
-    const inputValidationObserver: InputValidObserver = new InputValidObserver((areInputsValid: Boolean) => {
+    subject.attach(observer);
+
+    return subject;
+}
+
+function setupUpdateObserver(elements: AuthorFormElements): AuthorUpdateSubject {
+    const subject = new AuthorUpdateSubject();
+
+    const observer = new SaveObserver((wasAuthorSaved: Boolean) => {
+        elements.successAlert.classList.toggle("d-none", !wasAuthorSaved);
+        elements.errorAlert.classList.toggle("d-none", wasAuthorSaved.valueOf());
+    });
+
+    subject.attach(observer);
+
+    return subject;
+}
+
+function setupValidationObserver(elements: AuthorFormElements): InputValidSubject {
+    const subject = new InputValidSubject();
+    const observer = new InputValidObserver((areInputsValid: Boolean) => {
         if (!areInputsValid) {
-            errorAlert.classList.toggle("d-none", areInputsValid);
+            elements.errorAlert.classList.remove("d-none");
         }
     });
-    inputValidSubject.attach(inputValidationObserver);
 
-    // Submit author
-    submitAuthorButton.onclick = async (): Promise<void> => {
-        const areInputsValid: boolean = inputValidSubject.areInputsValid([
-            surnameInput,
-            nameInput
+    subject.attach(observer);
+    return subject;
+}
+
+// Form submission
+function setupSubmitButton(id: Number, elements: AuthorFormElements, updateSubject: AuthorUpdateSubject, validationSubject: InputValidSubject): void {
+    elements.submitButton.onclick = async (): Promise<void> => {
+        const areInputsValid: Boolean = validationSubject.areInputsValid([
+            elements.surnameInput,
+            elements.nameInput,
         ]);
+
         if (!areInputsValid) {
             return;
         }
-        const authorDto: UpdateAuthorDTO = createAuthorDTO(id, nameInput, surnameInput);
-        await authorUpdateSubject.saveElement(authorDto);
-    };
 
+        await updateSubject.saveElement(createAuthorDTO(id, elements));
+    };
+}
+
+export async function init(): Promise<void> {
+    const elements: AuthorFormElements = getFormElements();
+
+    const params = new URLSearchParams(window.location.search);
+    const authorId: Number = Number.parseInt(params.get("id") ?? "", 10);
+    if (!Number.isInteger(authorId) || authorId.valueOf() <= 0) {
+        showNotFoundMessage(elements);
+        return;
+    }
+
+    // Get author details
+    const detailsSubject: AuthorDetailsSubject = setupDetailsObserver(elements);
+
+    await detailsSubject.getDetailsElement(authorId.valueOf());
+    if (!detailsSubject.gotElement) {
+        return;
+    }
+
+    // Prepare author update
+    const updateSubject: AuthorUpdateSubject = setupUpdateObserver(elements);
+
+    // Prepare input validation
+    const validationSubject: InputValidSubject = setupValidationObserver(elements);
+
+    // Handle form submission
+    setupSubmitButton(authorId, elements, updateSubject, validationSubject);
 }
