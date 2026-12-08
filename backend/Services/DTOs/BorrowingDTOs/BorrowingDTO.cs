@@ -1,3 +1,4 @@
+using Model;
 using Services.DTOs.PieceDTOs;
 
 namespace services.DTOs.BorrowingDTOs;
@@ -8,7 +9,8 @@ public class BorrowingDTO
 
     public DateOnly StartDate { get; set; }
     public DateOnly EndDate { get; set; }
+    public BorrowingStatus Status { get; set; }
 
-    public PieceLookupDTO? Piece { get; set; }
-    public int UserId { get; set; }
+    public PieceLookupDTO Piece { get; set; } = null!;
+    public string UserId { get; set; } = string.Empty;
 }

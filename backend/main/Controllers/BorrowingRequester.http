@@ -1,0 +1,46 @@
+### Niepoprawne zapytanie, musi mieć status lub userId
+GET localhost:5111/api/borrowings
+
+### Zwraca wszystkie wypożyczenia z danym statusem, używa paginacji
+GET localhost:5111/api/borrowings?status=0
+
+### Zwraca wszystkie wypożyczenia z danym userId, używa paginacji
+GET localhost:5111/api/borrowings?userId=02336e1f-644d-4013-8c51-dbc8c148abcd
+
+### Pozwala readerowi zarezerwować dany tytuł
+POST localhost:5111/api/borrowings/reserve
+Authorization: Bearer {{readerToken}}}
+Content-Type: application/json
+
+{
+  "startDate": "2027-03-01",
+  "endDate": "2027-04-01",
+  "pieceId": 1
+}
+
+### Pozwala readerowi odwołać daną rezerwowację
+DELETE localhost:5111/api/borrowings/cancel/2003
+Authorization: Bearer {{readerToken}}
+
+### Pozwala librarianowi potwierdzić wypożyczenie książki
+PATCH localhost:5111/api/borrowings/confirm/2008
+Authorization: Bearer {{librarianToken}}
+
+### Pozwala librarianowi zapisać wypożyczenie (jak ktoś wypożyczy na miejscu)
+POST localhost:5111/api/borrowings/borrow
+Authorization: Bearer {{librarianToken}}
+Content-Type: application/json
+
+{
+  "endDate": "2027-04-01",
+  "pieceId": 1,
+  "userId": "02336e1f-644d-4013-8c51-dbc8c148abcd"
+}
+
+### Pozwala librarianowi potwierdzić zwrot książki
+PATCH localhost:5111/api/borrowings/return/2010
+Authorization: Bearer {{librarianToken}}
+
+### Pozwala librarianowi skasować informację o wypożyczeniu, tylko gdy została już zwrócona, lub gdy została tylko zarezerwowana
+DELETE localhost:5111/api/borrowings/2009
+Authorization: Bearer {{librarianToken}}
