@@ -1,0 +1,43 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import AuthorDetails from "../../components/author/AuthorDetails.astro";
+import DangerAlert from "../../components/alert/DangerAlert.astro";
+import ConfirmRemoveAlert from "../../components/alert/ConfirmRemoveAlert.astro";
+---
+
+<BaseLayout>
+    <h1>Autorzy</h1>
+    <p>Strona poświęcona autorom.</p>
+
+    <div class="container">
+
+        <div id="not-found-message" class="row" hidden>
+            <h1>Nie znaleziono autora!</h1>
+        </div>
+
+        <DangerAlert id="author-danger-alert" message="Nie udało sie usunąć autora." isHidden={true}/>
+
+        <div class="row">
+            <div id="content">
+                <AuthorDetails/>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="d-flex gap-2 mt-2">
+                <a id="edit-button" class="btn btn-success" href="/autorzy/edytuj?id=1">Edytuj Autora</a>
+                <a type="button" class="btn btn-danger" data-bs-toggle="modal"
+                   data-bs-target="#confirmRemoveModal">Usuń</a>
+            </div>
+        </div>
+
+        <ConfirmRemoveAlert message="Czy na pewno chcesz tego autora?"/>
+
+    </div>
+</BaseLayout>
+
+<script>
+    import {init} from "../../scripts/pages/autorzy/detale.ts";
+
+    init()
+</script>

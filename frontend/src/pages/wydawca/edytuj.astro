@@ -1,0 +1,29 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import SuccessAlert from "../../components/alert/SuccessAlert.astro";
+import DangerAlert from "../../components/alert/DangerAlert.astro";
+import PublisherForm from "../../components/publisher/PublisherForm.astro";
+---
+<BaseLayout>
+    <h1>Wydawcy</h1>
+    <p>Na tej stronie znajdziesz listę z wydawców zawartych w naszym systemie</p>
+
+    <SuccessAlert id="publisher-success-alert" message="Udało sie zapisać wydawcy." isHidden={true}/>
+    <DangerAlert id="publisher-danger-alert" message="Nie udało sie zapisać wydawcy." isHidden={true}/>
+
+    <div id="not-found-message" class="row" hidden>
+        <h1>Nie znaleziono Wydawnictwa!</h1>
+    </div>
+
+    <div id="content">
+        <PublisherForm buttonMessage="Edytuj"/>
+    </div>
+
+
+</BaseLayout>
+
+<script>
+    import {init} from "../../scripts/pages/wydawca/edytuj.ts";
+
+    init()
+</script>

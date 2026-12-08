@@ -1,0 +1,22 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import SuccessAlert from "../../components/alert/SuccessAlert.astro";
+import DangerAlert from "../../components/alert/DangerAlert.astro";
+import TitleForm from "../../components/title/TitleForm.astro";
+---
+<BaseLayout>
+    <h1>Tytuły</h1>
+    <p>Na tej stronie znajdziesz listę z tytułów dostępnych w naszym systemie</p>
+
+    <SuccessAlert id="title-success-alert" message="Udało sie zapisać tytułu" isHidden={true}/>
+    <DangerAlert id="title-danger-alert" message="Nie udało sie zapisać tytułu." isHidden={true}/>
+
+    <TitleForm buttonMessage="Utwórz"/>
+
+</BaseLayout>
+
+<script>
+    import {init} from "../../scripts/pages/tytul/utworz.ts";
+
+    init()
+</script>

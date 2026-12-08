@@ -1,0 +1,32 @@
+---
+import NavigationButtons from "../../components/navigation/NavigationButtons.astro";
+import TitleTable from "../../components/title/TitleTable.astro";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+---
+<BaseLayout>
+    <h1>Tytuły</h1>
+    <p>Na tej stronie znajdziesz listę z tytułów dostępnych w naszym systemie</p>
+
+    <div class="container">
+
+        <div class="row">
+            <TitleTable titleTableId="title-table"/>
+        </div>
+
+        <div class="row">
+            <NavigationButtons previousButtonId="previous-button" nextButtonId="next-button"/>
+        </div>
+
+        <div class="row ">
+            <div class="col mt-3">
+                <a class="btn btn-success" href="tytul/utworz">Dodaj Tytuł</a>
+            </div>
+        </div>
+    </div>
+</BaseLayout>
+
+<script>
+    import {init} from "../../scripts/pages/tytul";
+
+    init()
+</script>
