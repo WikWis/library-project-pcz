@@ -24,7 +24,6 @@ export async function init(): Promise<void> {
         throw new Error("Not every element is present!");
     }
 
-    const authorSaveSubject: AuthorSaveSubject = new AuthorSaveSubject()
     const authorSaveObserver: SaveObserver = new SaveObserver((wasAuthorCreated: Boolean) => {
         if (wasAuthorCreated) {
             nameInput.value = "";
@@ -33,7 +32,6 @@ export async function init(): Promise<void> {
         creationSuccessAlert.classList.toggle("d-none", !wasAuthorCreated);
         errorAlert.classList.toggle("d-none", wasAuthorCreated.valueOf());
     });
-    authorSaveSubject.attach(authorSaveObserver)
 
     const inputValidSubject: InputValidSubject = new InputValidSubject();
     const inputValidationObserver: InputValidObserver = new InputValidObserver((areInputsValid: Boolean) => {
@@ -53,7 +51,14 @@ export async function init(): Promise<void> {
             return;
         }
 
-        // Save Author
+        const accessToken: string | undefined = window.prompt("Wklej token JWT bez prefiksu Bearer")?.trim();
+        if (!accessToken) {
+            return;
+        }
+
+        const authorSaveSubject: AuthorSaveSubject = new AuthorSaveSubject(accessToken);
+        authorSaveSubject.attach(authorSaveObserver);
+
         const authorDto: CreateAuthorDTO = createAuthorDTO(nameInput, surnameInput);
         await authorSaveSubject.saveElement(authorDto)
     };

@@ -65,7 +65,13 @@ export async function init() {
     await setupPagination(pageSwitcher, previousButton, nextButton);
 
     confirmRemoveButton.onclick = async () => {
-        const isSaved: Boolean = await authorService.Delete(authorDto.authorId);
+
+        const accessToken: string | undefined = window.prompt("Wklej token JWT bez prefiksu Bearer")?.trim();
+        if (!accessToken) {
+            return;
+        }
+
+        const isSaved: Boolean = await authorService.Delete(authorDto.authorId, accessToken);
         if (!isSaved) {
             errorAlert.classList.toggle("d-none", isSaved);
             return;

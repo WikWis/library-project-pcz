@@ -76,8 +76,8 @@ function setupDetailsObserver(elements: AuthorFormElements): AuthorDetailsSubjec
     return subject;
 }
 
-function setupUpdateObserver(elements: AuthorFormElements): AuthorUpdateSubject {
-    const subject = new AuthorUpdateSubject();
+function setupUpdateObserver(elements: AuthorFormElements, accessToken: string): AuthorUpdateSubject {
+    const subject = new AuthorUpdateSubject(accessToken);
 
     const observer = new SaveObserver((wasAuthorSaved: Boolean) => {
         elements.successAlert.classList.toggle("d-none", !wasAuthorSaved);
@@ -136,7 +136,12 @@ export async function init(): Promise<void> {
     }
 
     // Prepare author update
-    const updateSubject: AuthorUpdateSubject = setupUpdateObserver(elements);
+    const accessToken: string | undefined = window.prompt("Wklej token JWT bez prefiksu Bearer")?.trim();
+    if (!accessToken) {
+        return;
+    }
+
+    const updateSubject: AuthorUpdateSubject = setupUpdateObserver(elements, accessToken);
 
     // Prepare input validation
     const validationSubject: InputValidSubject = setupValidationObserver(elements);

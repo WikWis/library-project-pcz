@@ -6,25 +6,3 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 
     <p>Witaj na stronie głównej biblioteki!</p>
 </BaseLayout>
-
-<script>
-    import {AuthService, type AuthServiceInterface} from "../services/auth-service.ts";
-    import type {RegisterDTO} from "../dto/auth/register-dto.ts";
-    import type {LoginDTO} from "../dto/auth/login-dto.ts";
-    import type {AuthResponseDTO} from "../dto/auth/auth-response-dto.ts";
-
-    let authService: AuthServiceInterface = new AuthService();
-
-    let isLoggedIn: boolean = await authService.Register({
-        email: "ww@ww.ww",
-        password: "Reader123!"
-    } as RegisterDTO)
-
-    let response: AuthResponseDTO | undefined = await authService.Login({
-        email: "ww@ww.ww",
-        password: "Reader123!"
-    } as LoginDTO)
-
-    console.log(isLoggedIn, response)
-
-</script>

@@ -5,9 +5,16 @@ import type {AuthorDTO} from "../../../dto/author/author-dto.ts";
 
 export class AuthorSaveSubject extends SaveSubject<CreateAuthorDTO> {
 
+    private readonly accessToken: string;
+
+    constructor(accessToken: string) {
+        super();
+        this.accessToken = accessToken;
+    }
+
     async saveElement(element: CreateAuthorDTO): Promise<boolean> {
         const authorService: AuthorServiceInterface = new AuthorService();
-        const savedAuthor: AuthorDTO | undefined = await authorService.Create(element);
+        const savedAuthor: AuthorDTO | undefined = await authorService.Create(element, this.accessToken);
 
         this._isCreated = savedAuthor !== undefined
         this.notify()
