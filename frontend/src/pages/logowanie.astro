@@ -1,0 +1,23 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import SuccessAlert from "../components/alert/SuccessAlert.astro";
+import DangerAlert from "../components/alert/DangerAlert.astro";
+import LoginForm from "../components/auth/LoginForm.astro";
+---
+<BaseLayout>
+    <h1>Logowanie</h1>
+    <p>Wpisz adres e-mail i hasło do swojego konta w bibliotece.</p>
+
+    <div class="col-lg-7 col-xl-6 mx-auto">
+        <SuccessAlert id="login-success-alert" message="Zalogowano pomyślnie." isHidden={true}/>
+        <DangerAlert id="login-danger-alert" message="Logowanie nie powiodło się. Sprawdź adres e-mail i hasło." isHidden={true}/>
+
+        <LoginForm buttonMessage="Zaloguj się"/>
+    </div>
+</BaseLayout>
+
+<script>
+    import {init} from "../scripts/pages/logowanie";
+
+    init()
+</script>

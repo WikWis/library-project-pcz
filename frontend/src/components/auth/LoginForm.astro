@@ -1,0 +1,39 @@
+---
+export interface Props {
+    buttonMessage: string
+}
+const {
+    buttonMessage
+} = Astro.props;
+---
+<div class="card shadow-sm w-100">
+
+    <div class="card-header bg-primary text-white">
+        <h2 class="h4 mb-0">Formularz logowania</h2>
+    </div>
+
+    <div class="card-body p-4">
+
+        <div class="mb-3">
+            <label for="login-email-input" class="form-label">Adres e-mail</label>
+            <input type="email" class="form-control" id="login-email-input"
+                   autocomplete="username" aria-describedby="login-email-feedback" required>
+            <div id="login-email-feedback" class="invalid-feedback">
+                Wpisz poprawny adres e-mail.
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label for="login-password-input" class="form-label">Hasło</label>
+            <input type="password" class="form-control" id="login-password-input"
+                   autocomplete="current-password" aria-describedby="login-password-feedback" required>
+            <div id="login-password-feedback" class="invalid-feedback">
+                Wpisz hasło.
+            </div>
+        </div>
+
+        <button id="submit-login-button" type="button" class="btn btn-primary">{buttonMessage}</button>
+
+    </div>
+
+</div>
