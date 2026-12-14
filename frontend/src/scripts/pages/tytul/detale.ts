@@ -28,7 +28,7 @@ function setUpAstroElements(titleDto: TitleDTO) {
     titleIdDiv!.innerText = titleDto.titleId.toString()
     titleNameDiv!.innerText = titleDto.name
     titlePublishingDateDiv!.innerText = titleDto.dateOfPublishing
-    titleIsbnDiv!.innerText = titleDto.isbn.toString()
+    titleIsbnDiv!.innerText = titleDto.isbn
     titleGenresDiv!.innerHTML = renderGenres(titleDto.genres)
     titleAuthorsDiv!.innerHTML = renderAuthors(titleDto.authors)
     titlePublisherDiv!.innerHTML = renderPublisher(titleDto.publisher)
@@ -36,8 +36,13 @@ function setUpAstroElements(titleDto: TitleDTO) {
 }
 
 export async function init() {
+    const accessToken: string | undefined = window.prompt("Wklej token JWT bez prefiksu Bearer")?.trim();
+    if (!accessToken) {
+        return;
+    }
+
     const id: Number = Number.parseInt(pathId ?? "0")
-    const titleDto: TitleDTO | undefined = await titleService.Details(id)
+    const titleDto: TitleDTO | undefined = await titleService.Details(id, accessToken)
 
     if (id === 0 || isNaN(id.valueOf()) || titleDto === undefined || confirmRemoveButton === null || errorAlert === null) {
         notFoundMessageDiv!.hidden = false;
@@ -48,7 +53,7 @@ export async function init() {
     setUpAstroElements(titleDto)
 
     confirmRemoveButton.onclick = async () => {
-        const isSaved: Boolean = await titleService.Delete(titleDto.titleId);
+        const isSaved: Boolean = await titleService.Delete(titleDto.titleId, accessToken);
         if (!isSaved) {
             errorAlert.classList.toggle("d-none", isSaved);
             return;
