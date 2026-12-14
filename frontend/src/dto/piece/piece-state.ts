@@ -1,7 +1,5 @@
-export enum PieceStatus {
-    Free = 0,
-    Reserved = 1,
-    Borrowed = 2,
-    InRepair = 3,
-    Archived = 4,
+export enum PieceState {
+    Good = 0,
+    Damaged = 1,
+    Archived = 2,
 }

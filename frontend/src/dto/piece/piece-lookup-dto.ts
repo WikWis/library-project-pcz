@@ -1,10 +1,8 @@
-import type {PieceStatus} from "./piece-state.ts";
-import type {PieceState} from "./piece-status.ts";
+import type {PieceState} from "./piece-state.ts";
 
 
 export interface PieceLookupDTO {
     pieceId: number;
     titleId: number;
-    status: PieceStatus;
     state: PieceState;
 }
