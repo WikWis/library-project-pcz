@@ -24,7 +24,12 @@ export async function init(): Promise<void> {
         throw new Error("Not every element is present!");
     }
 
-    const publisherSaveSubject: SaveSubject<CreatePublisherDTO> = new PublisherSaveSubject()
+    const accessToken: string | undefined = window.prompt("Wklej token JWT bez prefiksu Bearer")?.trim();
+    if (!accessToken) {
+        return;
+    }
+
+    const publisherSaveSubject: SaveSubject<CreatePublisherDTO> = new PublisherSaveSubject(accessToken)
     const publisherSaveObserver: SaveObserver = new SaveObserver((wasAuthorCreated: Boolean) => {
         if (wasAuthorCreated) {
             nameInput.value = "";

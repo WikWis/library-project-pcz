@@ -76,8 +76,8 @@ function setupDetailsObserver(elements: PublisherFormElements): PublisherDetails
     return subject;
 }
 
-function setupUpdateSubject(elements: PublisherFormElements): PublisherUpdateSubject {
-    const subject = new PublisherUpdateSubject();
+function setupUpdateSubject(elements: PublisherFormElements, accessToken: string): PublisherUpdateSubject {
+    const subject = new PublisherUpdateSubject(accessToken);
 
     const observer = new SaveObserver((wasPublisherUpdated: Boolean) => {
         elements.successAlert.classList.toggle("d-none", !wasPublisherUpdated);
@@ -145,7 +145,12 @@ export async function init(): Promise<void> {
     }
 
     // Prepare publisher update
-    const updateSubject: PublisherUpdateSubject = setupUpdateSubject(elements);
+    const accessToken: string | undefined = window.prompt("Wklej token JWT bez prefiksu Bearer")?.trim();
+    if (!accessToken) {
+        return;
+    }
+
+    const updateSubject: PublisherUpdateSubject = setupUpdateSubject(elements, accessToken);
 
     // Prepare input validation
     const validationSubject: InputValidSubject = setupValidationSubject(elements);
