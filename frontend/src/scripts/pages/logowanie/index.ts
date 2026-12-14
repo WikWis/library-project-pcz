@@ -1,4 +1,5 @@
 import type {LoginDTO} from "../../../dto/auth/login-dto.ts";
+import {AccessTokenStorage, type AccessTokenStorageInterface} from "../../../storage/access-token-storage.ts";
 import {LoginSubject} from "../../alert/auth/login-subject.ts";
 import {SaveObserver} from "../../alert/save/save-observer.ts";
 import {InputValidSubject} from "../../alert/input/input-valid-subject.ts";
@@ -24,11 +25,16 @@ export async function init(): Promise<void> {
         throw new Error("Not every element is present!");
     }
 
+    const accessTokenStorage: AccessTokenStorageInterface = new AccessTokenStorage();
     const loginSubject: LoginSubject = new LoginSubject();
     const loginObserver: SaveObserver = new SaveObserver((wasLoggedIn: Boolean) => {
-        if (wasLoggedIn) {
-            passwordInput.value = "";
+        const accessToken: string | undefined = loginSubject.getAccessToken();
+        if (wasLoggedIn && accessToken) {
+            accessTokenStorage.setAccessToken(accessToken);
+        } else {
+            accessTokenStorage.removeAccessToken()
         }
+        passwordInput.value = "";
         successAlert.classList.toggle("d-none", !wasLoggedIn);
         errorAlert.classList.toggle("d-none", wasLoggedIn.valueOf());
     });
@@ -51,12 +57,6 @@ export async function init(): Promise<void> {
         }
 
         const loginDto: LoginDTO = createLoginDTO(emailInput, passwordInput);
-        let isLoggedIn: boolean = await loginSubject.saveElement(loginDto);
-
-        if (isLoggedIn) {
-            console.log(loginSubject.getAccessToken())
-        }
-
-
+        await loginSubject.saveElement(loginDto);
     };
 }

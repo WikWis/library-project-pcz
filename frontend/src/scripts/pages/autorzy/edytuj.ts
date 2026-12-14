@@ -1,3 +1,4 @@
+import {requireAccessToken} from "../../auth/require-access-token.ts";
 import type {AuthorDTO} from "../../../dto/author/author-dto.ts";
 import type {UpdateAuthorDTO} from "../../../dto/author/update-author-dto.ts";
 
@@ -118,6 +119,12 @@ function setupSubmitButton(id: Number, elements: AuthorFormElements, updateSubje
 }
 
 export async function init(): Promise<void> {
+    // Prepare author update
+    const accessToken: string | undefined = requireAccessToken();
+    if (!accessToken) {
+        return;
+    }
+
     const elements: AuthorFormElements = getFormElements();
 
     const params = new URLSearchParams(window.location.search);
@@ -132,12 +139,6 @@ export async function init(): Promise<void> {
 
     await detailsSubject.getDetailsElement(authorId.valueOf());
     if (!detailsSubject.gotElement) {
-        return;
-    }
-
-    // Prepare author update
-    const accessToken: string | undefined = window.prompt("Wklej token JWT bez prefiksu Bearer")?.trim();
-    if (!accessToken) {
         return;
     }
 

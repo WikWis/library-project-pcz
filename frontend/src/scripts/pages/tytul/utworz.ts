@@ -1,3 +1,4 @@
+import {requireAccessToken} from "../../auth/require-access-token.ts";
 import type {CreateTitleDTO} from "../../../dto/title/create-title-dto.ts";
 import type {AuthorLookupDTO} from "../../../dto/author/author-lookup-dto.ts";
 import {AuthorService, type AuthorServiceInterface} from "../../../services/author-service.ts";
@@ -95,7 +96,7 @@ export async function init(): Promise<void> {
         throw new Error("Not every element is present!");
     }
 
-    const accessToken: string | undefined = window.prompt("Wklej token JWT bez prefiksu Bearer")?.trim();
+    const accessToken: string | undefined = requireAccessToken();
     if (!accessToken) {
         return;
     }

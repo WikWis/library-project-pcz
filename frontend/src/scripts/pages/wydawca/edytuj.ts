@@ -1,3 +1,4 @@
+import {requireAccessToken} from "../../auth/require-access-token.ts";
 import type {PublisherDTO} from "../../../dto/publisher/publisher-dto.ts";
 import type {UpdatePublisherDTO} from "../../../dto/publisher/update-publisher-dto.ts";
 
@@ -145,7 +146,7 @@ export async function init(): Promise<void> {
     }
 
     // Prepare publisher update
-    const accessToken: string | undefined = window.prompt("Wklej token JWT bez prefiksu Bearer")?.trim();
+    const accessToken: string | undefined = requireAccessToken();
     if (!accessToken) {
         return;
     }

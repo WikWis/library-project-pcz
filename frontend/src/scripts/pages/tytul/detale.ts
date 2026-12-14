@@ -1,3 +1,4 @@
+import {requireAccessToken} from "../../auth/require-access-token.ts";
 import type {TitleDTO} from "../../../dto/title/title-dto.ts";
 import {TitleService, type TitleServiceInterface} from "../../../services/title-service.ts";
 import {renderAuthors, renderGenres, renderPublisher} from "../../renderers/titles/title-details-render.ts";
@@ -36,7 +37,7 @@ function setUpAstroElements(titleDto: TitleDTO) {
 }
 
 export async function init() {
-    const accessToken: string | undefined = window.prompt("Wklej token JWT bez prefiksu Bearer")?.trim();
+    const accessToken: string | undefined = requireAccessToken();
     if (!accessToken) {
         return;
     }

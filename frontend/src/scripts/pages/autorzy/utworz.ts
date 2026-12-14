@@ -1,3 +1,4 @@
+import {requireAccessToken} from "../../auth/require-access-token.ts";
 import type {CreateAuthorDTO} from "../../../dto/author/create-author-dto.ts";
 import {AuthorSaveSubject} from "../../alert/author/author-save-subject.ts";
 import {InputValidSubject} from "../../alert/input/input-valid-subject.ts";
@@ -24,6 +25,11 @@ export async function init(): Promise<void> {
         throw new Error("Not every element is present!");
     }
 
+    const accessToken: string | undefined = requireAccessToken();
+    if (!accessToken) {
+        return;
+    }
+
     const authorSaveObserver: SaveObserver = new SaveObserver((wasAuthorCreated: Boolean) => {
         if (wasAuthorCreated) {
             nameInput.value = "";
@@ -48,11 +54,6 @@ export async function init(): Promise<void> {
         ]);
 
         if (!areInputsValid) {
-            return;
-        }
-
-        const accessToken: string | undefined = window.prompt("Wklej token JWT bez prefiksu Bearer")?.trim();
-        if (!accessToken) {
             return;
         }
 

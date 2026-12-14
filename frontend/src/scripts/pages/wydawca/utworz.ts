@@ -1,3 +1,4 @@
+import {requireAccessToken} from "../../auth/require-access-token.ts";
 import type {CreatePublisherDTO} from "../../../dto/publisher/create-publisher-dto.ts";
 import {SaveObserver} from "../../alert/save/save-observer.ts";
 import {InputValidSubject} from "../../alert/input/input-valid-subject.ts";
@@ -24,7 +25,7 @@ export async function init(): Promise<void> {
         throw new Error("Not every element is present!");
     }
 
-    const accessToken: string | undefined = window.prompt("Wklej token JWT bez prefiksu Bearer")?.trim();
+    const accessToken: string | undefined = requireAccessToken();
     if (!accessToken) {
         return;
     }

@@ -1,3 +1,4 @@
+import {requireAccessToken} from "../../auth/require-access-token.ts";
 import {PublisherService, type PublisherServiceInterface} from "../../../services/publisher-service.ts";
 import {TitleService, type TitleServiceInterface} from "../../../services/title-service.ts";
 
@@ -72,7 +73,7 @@ export async function init(): Promise<void> {
     await setupPagination(pageSwitcher, previousButton, nextButton);
 
     confirmRemoveButton.onclick = async () => {
-        const accessToken: string | undefined = window.prompt("Wklej token JWT bez prefiksu Bearer")?.trim();
+        const accessToken: string | undefined = requireAccessToken();
         if (!accessToken) {
             return;
         }

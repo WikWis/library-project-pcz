@@ -1,3 +1,4 @@
+import {requireAccessToken} from "../../auth/require-access-token.ts";
 import {PieceService, type PieceServiceInterface} from "../../../services/piece-service.ts";
 import type {PieceDTO} from "../../../dto/piece/piece-dto.ts";
 import type {PieceLookupDTO} from "../../../dto/piece/piece-lookup-dto.ts";
@@ -22,7 +23,7 @@ export async function init() {
         throw new Error("No all elements needed are present.");
     }
 
-    const accessToken: string = window.prompt("Wklej token JWT bez prefiksu Bearer")?.trim() ?? "";
+    const accessToken: string = requireAccessToken() ?? "";
     if (!accessToken) {
         return;
     }

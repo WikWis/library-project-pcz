@@ -1,3 +1,4 @@
+import {requireAccessToken} from "../../auth/require-access-token.ts";
 import type {TitleDTO} from "../../../dto/title/title-dto.ts";
 import type {UpdateTitleDTO} from "../../../dto/title/update-title-dto.ts";
 import type {AuthorLookupDTO} from "../../../dto/author/author-lookup-dto.ts";
@@ -251,7 +252,7 @@ export async function init(): Promise<void> {
         return;
     }
 
-    const accessToken: string | undefined = window.prompt("Wklej token JWT bez prefiksu Bearer")?.trim();
+    const accessToken: string | undefined = requireAccessToken();
     if (!accessToken) {
         return;
     }

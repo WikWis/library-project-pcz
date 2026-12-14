@@ -1,3 +1,4 @@
+import {requireAccessToken} from "../../auth/require-access-token.ts";
 import {AuthorService, type AuthorServiceInterface} from "../../../services/author-service.ts";
 import type {TitleLookupDTO} from "../../../dto/title/title-lookup-dto.ts";
 import type {AuthorDTO} from "../../../dto/author/author-dto.ts";
@@ -66,7 +67,7 @@ export async function init() {
 
     confirmRemoveButton.onclick = async () => {
 
-        const accessToken: string | undefined = window.prompt("Wklej token JWT bez prefiksu Bearer")?.trim();
+        const accessToken: string | undefined = requireAccessToken();
         if (!accessToken) {
             return;
         }

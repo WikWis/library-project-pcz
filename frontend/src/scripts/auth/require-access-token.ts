@@ -1,0 +1,13 @@
+import {AccessTokenStorage, type AccessTokenStorageInterface} from "../../storage/access-token-storage.ts";
+
+const accessTokenStorage: AccessTokenStorageInterface = new AccessTokenStorage();
+
+export function requireAccessToken(): string | undefined {
+    const accessToken: string | undefined = accessTokenStorage.getAccessToken();
+    if (!accessToken) {
+        window.location.href = "/logowanie";
+        return undefined;
+    }
+
+    return accessToken;
+}
