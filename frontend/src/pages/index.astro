@@ -6,3 +6,43 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 
     <p>Witaj na stronie głównej biblioteki!</p>
 </BaseLayout>
+
+<script>
+    import {BorrowingService} from "../services/borrowing-service.ts";
+    import {BorrowingStatus} from "../dto/borrowing/borrowing-status.ts";
+    import {requireAccessToken} from "../scripts/auth/require-access-token.ts";
+
+    // Index Status
+    console.log(await new BorrowingService().Index(BorrowingStatus.Reserved, undefined, 0, 20));
+
+    // Index UserId
+    console.log(await new BorrowingService().Index(undefined, "", 0, 20));
+
+    // Reserve
+    console.log(await new BorrowingService().Reserve({
+        userId: "925541f4-8b96-40d4-ad09-13be7dd745c2",
+        pieceId: 2,
+        startDate: "2026-12-20",
+        endDate: "2026-12-21"
+    }, requireAccessToken()!));
+
+    // Cancel
+    console.log(await new BorrowingService().Cancel(4, requireAccessToken()!));
+
+    // Confirm
+    console.log(await new BorrowingService().Confirm(3, requireAccessToken()!));
+
+    // Borrow
+    console.log(await new BorrowingService().Borrow({
+        userId: "25541f4-8b96-40d4-ad09-13be7dd745c2",
+        pieceId: 2,
+        startDate: "2026-12-20",
+        endDate: "2026-12-22"
+    }, requireAccessToken()!));
+
+    //Return
+    console.log(await new BorrowingService().Return(4, requireAccessToken()!));
+
+    // Delete
+    console.log(await new BorrowingService().Delete(2, requireAccessToken()!));
+</script>
