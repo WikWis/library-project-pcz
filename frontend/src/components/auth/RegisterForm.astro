@@ -1,0 +1,50 @@
+---
+export interface Props {
+    buttonMessage: string
+}
+const {
+    buttonMessage
+} = Astro.props;
+---
+<div class="card shadow-sm w-100">
+
+    <div class="card-header bg-primary text-white">
+        <h2 class="h4 mb-0">Formularz rejestracji</h2>
+    </div>
+
+    <form id="register-form" class="card-body p-4" method="post" novalidate>
+        <div class="mb-3">
+            <label for="register-email-input" class="form-label">Adres e-mail</label>
+            <input type="email" class="form-control" id="register-email-input"
+                   autocomplete="username" aria-describedby="register-email-feedback" required>
+            <div id="register-email-feedback" class="invalid-feedback">
+                Wpisz poprawny adres e-mail.
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label for="register-password-input" class="form-label">Hasło</label>
+            <input type="password" class="form-control" id="register-password-input"
+                   autocomplete="new-password" minlength="8" pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^a-zA-Z0-9]).*"
+                   aria-describedby="register-password-help register-password-feedback" required>
+            <div id="register-password-help" class="form-text">
+                Użyj co najmniej 8 znaków, w tym małej i wielkiej litery, cyfry i znaku specjalnego.
+            </div>
+            <div id="register-password-feedback" class="invalid-feedback">
+                Hasło nie spełnia wymagań.
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label for="register-confirm-password-input" class="form-label">Powtórz hasło</label>
+            <input type="password" class="form-control" id="register-confirm-password-input"
+                   autocomplete="new-password" aria-describedby="register-confirm-password-feedback" required>
+            <div id="register-confirm-password-feedback" class="invalid-feedback">
+                Wpisz ponownie to samo hasło.
+            </div>
+        </div>
+
+        <button id="submit-register-button" type="submit" class="btn btn-primary">{buttonMessage}</button>
+    </form>
+
+</div>
