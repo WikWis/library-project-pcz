@@ -1,2 +1,53 @@
 ---
+export interface Props {
+    buttonMessage: string
+}
+const {
+    buttonMessage
+} = Astro.props;
 ---
+<div class="card shadow-sm w-100">
+
+    <div class="card-header bg-primary text-white">
+        <h2 class="h4 mb-0">Formularz rezerwacji</h2>
+    </div>
+
+    <form id="borrowing-form" class="card-body p-4" method="post" novalidate>
+        <div class="row">
+            <div class="mb-3 col-md-8">
+                <label for="borrowing-title-input" class="form-label">Tytuł książki</label>
+                <input type="text" class="form-control bg-body-tertiary" id="borrowing-title-input" readonly>
+            </div>
+
+            <div class="mb-3 col-md-4">
+                <label for="borrowing-piece-id-input" class="form-label">Numer egzemplarza</label>
+                <input type="text" class="form-control bg-body-tertiary" id="borrowing-piece-id-input" readonly>
+            </div>
+        </div>
+
+        <fieldset id="borrowing-fields" disabled>
+            <div class="row">
+                <div class="mb-3 col-md-6">
+                    <label for="borrowing-start-date-input" class="form-label">Data rozpoczęcia</label>
+                    <input type="date" class="form-control" id="borrowing-start-date-input"
+                           aria-describedby="borrowing-start-date-feedback" required>
+                    <div id="borrowing-start-date-feedback" class="invalid-feedback">
+                        Wybierz datę rozpoczęcia rezerwacji.
+                    </div>
+                </div>
+
+                <div class="mb-3 col-md-6">
+                    <label for="borrowing-end-date-input" class="form-label">Data zakończenia</label>
+                    <input type="date" class="form-control" id="borrowing-end-date-input"
+                           aria-describedby="borrowing-end-date-feedback" required>
+                    <div id="borrowing-end-date-feedback" class="invalid-feedback">
+                        Wybierz datę późniejszą niż data rozpoczęcia.
+                    </div>
+                </div>
+            </div>
+
+            <button id="submit-borrowing-button" type="submit" class="btn btn-primary">{buttonMessage}</button>
+        </fieldset>
+    </form>
+
+</div>

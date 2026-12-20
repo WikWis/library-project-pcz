@@ -1,7 +1,20 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import SuccessAlert from "../../components/alert/SuccessAlert.astro";
+import DangerAlert from "../../components/alert/DangerAlert.astro";
+import BorrowingForm from "../../components/borrowing/BorrowingForm.astro";
 ---
 <BaseLayout>
+    <h1>Rezerwacja egzemplarza</h1>
+    <p>Wybierz termin rezerwacji. Data zakończenia musi przypadać co najmniej dzień po dacie rozpoczęcia.</p>
+
+    <div class="col-xl-9 mx-auto">
+        <SuccessAlert id="borrowing-success-alert" message="Egzemplarz został zarezerwowany." isHidden={true}/>
+        <DangerAlert id="borrowing-danger-alert" message="Nie udało się zarezerwować egzemplarza." isHidden={true}/>
+
+        <BorrowingForm buttonMessage="Zarezerwuj"/>
+        <p class="mt-3 text-center"><a href="/egzemplarz">Wróć do listy egzemplarzy</a></p>
+    </div>
 </BaseLayout>
 
 <script>
