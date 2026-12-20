@@ -11,3 +11,13 @@ export function requireAccessToken(): string | undefined {
 
     return accessToken;
 }
+export function requireUserId(): string | undefined {
+    const userId: string | undefined = accessTokenStorage.getUserId();
+    if (!userId) {
+        window.location.href = "/logowanie";
+        return undefined;
+    }
+
+    return userId;
+}
+

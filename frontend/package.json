@@ -14,7 +14,8 @@
   "dependencies": {
     "astro": "^7.3.6",
     "axios": "^1.20.0",
-    "bootstrap": "^5.3.8"
+    "bootstrap": "^5.3.8",
+    "jwt-decode": "^4.0.0"
   },
   "allowScripts": {
     "esbuild": true
