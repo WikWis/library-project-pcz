@@ -1,0 +1,21 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import SuccessAlert from "../../components/alert/SuccessAlert.astro";
+import DangerAlert from "../../components/alert/DangerAlert.astro";
+import PieceForm from "../../components/piece/PieceForm.astro";
+---
+<BaseLayout>
+    <h1>Egzemplarze</h1>
+    <p>Wybierz tytuł książki i określ stan nowego egzemplarza.</p>
+
+    <SuccessAlert id="piece-success-alert" message="Udało się dodać egzemplarz." isHidden={true}/>
+    <DangerAlert id="piece-danger-alert" message="Nie udało się dodać egzemplarza." isHidden={true}/>
+
+    <PieceForm buttonMessage="Utwórz"/>
+</BaseLayout>
+
+<script>
+    import {init} from "../../scripts/pages/egzemplarz/utworz.ts";
+
+    init()
+</script>

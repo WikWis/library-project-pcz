@@ -1,0 +1,49 @@
+---
+import {PieceState} from "../../dto/piece/piece-state.ts";
+
+export interface Props {
+    buttonMessage: string
+}
+
+const {buttonMessage} = Astro.props;
+---
+<div class="card shadow-sm w-100">
+    <div class="card-header bg-primary text-white">
+        <h4 class="mb-0">Formularz egzemplarza</h4>
+    </div>
+
+    <div class="card-body p-4">
+        <div class="mb-3 col-md-6">
+            <label for="titleDropdown" class="form-label">Tytuł</label>
+            <div class="dropdown">
+                <button class="btn btn-outline-secondary dropdown-toggle w-100 text-start"
+                        type="button" data-bs-toggle="dropdown" aria-expanded="false" id="titleDropdown"
+                        aria-describedby="piece-title-feedback">
+                    Wybierz tytuł
+                </button>
+                <div class="dropdown-menu p-3 w-100 overflow-auto" id="title-checkbox-list">
+                    <p class="text-muted mb-0">Ładowanie tytułów...</p>
+                </div>
+                <input type="hidden" id="piece-title-id-input"/>
+                <div id="piece-title-feedback" class="invalid-feedback">Wybierz tytuł z listy.</div>
+            </div>
+        </div>
+
+        <div class="mb-3 col-md-6">
+            <label for="piece-state-input" class="form-label">Stan egzemplarza</label>
+            <select class="form-select" id="piece-state-input" required>
+                <option value={PieceState.Good}>Dobry</option>
+                <option value={PieceState.Damaged}>Uszkodzony</option>
+                <option value={PieceState.Archived}>Zarchiwizowany</option>
+            </select>
+        </div>
+
+        <button id="submit-piece-button" type="submit" class="btn btn-primary">{buttonMessage}</button>
+    </div>
+</div>
+
+<style>
+    #title-checkbox-list {
+        max-height: min(18rem, 50vh);
+    }
+</style>
