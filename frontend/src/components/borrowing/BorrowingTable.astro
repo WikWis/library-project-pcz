@@ -1,2 +1,10 @@
 ---
+export interface Props {
+    borrowingTableId: string
+}
+
+const {borrowingTableId} = Astro.props;
 ---
+<div id={borrowingTableId} class="table-responsive">
+    <p class="text-muted" role="status">Ładowanie rezerwacji...</p>
+</div>

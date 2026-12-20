@@ -21,3 +21,12 @@ export function requireUserId(): string | undefined {
     return userId;
 }
 
+export function checkUserRole(role: string): boolean {
+    const accessToken: string | undefined = accessTokenStorage.getAccessToken();
+    if (!accessToken) {
+        window.location.href = "/logowanie";
+        return false;
+    }
+
+    return  accessTokenStorage.hasRole(role);
+}

@@ -1,7 +1,27 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
+import BorrowingTable from "../../components/borrowing/BorrowingTable.astro";
+import NavigationButtons from "../../components/navigation/NavigationButtons.astro";
+import DangerAlert from "../../components/alert/DangerAlert.astro";
 ---
 <BaseLayout>
+    <DangerAlert id="reservation-danger-alert" message="Lista rezerwacji jest dostępna tylko dla bibliotekarzy." isHidden={true}/>
+
+    <section id="reservations" class="librarian-only d-none">
+        <h1>Rezerwacje</h1>
+        <p>Rezerwacje, wypożyczenia i zwroty wszystkich czytelników.</p>
+        <DangerAlert id="reservation-load-error" message="Nie udało się pobrać rezerwacji. Spróbuj ponownie później." isHidden={true}/>
+
+        <div class="container">
+            <div class="row">
+                <BorrowingTable borrowingTableId="reservations-table"/>
+            </div>
+
+            <div class="row" id="reservation-navigation">
+                <NavigationButtons previousButtonId="previous-button" nextButtonId="next-button"/>
+            </div>
+        </div>
+    </section>
 </BaseLayout>
 
 <script>
