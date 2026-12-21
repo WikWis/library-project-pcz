@@ -2,6 +2,7 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import BorrowingDetails from "../../components/borrowing/BorrowingDetails.astro";
 import DangerAlert from "../../components/alert/DangerAlert.astro";
+import ConfirmRemoveAlert from "../../components/alert/ConfirmRemoveAlert.astro";
 ---
 <BaseLayout>
     <h1>Rezerwacje</h1>
@@ -9,6 +10,7 @@ import DangerAlert from "../../components/alert/DangerAlert.astro";
     <div class="container">
         <DangerAlert id="reservation-danger-alert" message="Szczegóły rezerwacji są dostępne tylko dla bibliotekarzy." isHidden={true}/>
         <DangerAlert id="reservation-load-error" message="Nie udało się pobrać rezerwacji. Spróbuj ponownie później." isHidden={true}/>
+        <DangerAlert id="reservation-delete-error" message="Nie udało się usunąć rezerwacji." isHidden={true}/>
 
         <div id="not-found-message" class="row" hidden>
             <p>Nie znaleziono rezerwacji.</p>
@@ -23,10 +25,13 @@ import DangerAlert from "../../components/alert/DangerAlert.astro";
                 <div class="d-flex gap-2 mt-2">
                     <button id="confirm-button" type="button" class="btn btn-success" disabled>Potwierdź</button>
                     <button id="return-button" type="button" class="btn btn-primary" disabled>Zwróć</button>
-                    <button id="delete-button" type="button" class="btn btn-danger" disabled>Usuń</button>
+                    <button id="delete-button" type="button" class="btn btn-danger" data-bs-toggle="modal"
+                            data-bs-target="#confirmRemoveModal">Usuń</button>
                 </div>
             </div>
         </div>
+
+        <ConfirmRemoveAlert message="Czy na pewno chcesz usunąć ten wpis z historii wypożyczeń?"/>
     </div>
 </BaseLayout>
 

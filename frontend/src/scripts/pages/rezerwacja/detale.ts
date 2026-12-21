@@ -19,6 +19,11 @@ const userIdSpan = document.querySelector<HTMLSpanElement>("#user-id")
 const pieceStateSpan = document.querySelector<HTMLSpanElement>("#piece-state")
 const borrowingStatusSpan = document.querySelector<HTMLSpanElement>("#borrowing-status")
 
+const deleteButton = document.querySelector<HTMLButtonElement>("#delete-button")
+const confirmRemoveButton = document.querySelector<HTMLButtonElement>("#confirmRemoveButton")
+const errorAlert = document.querySelector<HTMLDivElement>("#reservation-delete-error")
+const errorMessage = document.querySelector<HTMLSpanElement>("#reservation-delete-error")
+
 const borrowingService: BorrowingServiceInterface = new BorrowingService();
 const pieceService: PieceServiceInterface = new PieceService();
 
@@ -42,9 +47,29 @@ function setUpAstroElements(borrowingDto: BorrowingDTO, titleName: string) {
     borrowingStatusSpan!.innerText = borrowingStatusLabels[borrowingDto.status] ?? "Nieznany"
 }
 
+async function deleteBorrowing(borrowingId: number, accessToken: string): Promise<void> {
+    errorAlert!.classList.add("d-none");
+    const result: boolean | string = await borrowingService.Delete(borrowingId, accessToken);
+
+    if (typeof result === "string") {
+        errorMessage!.textContent = result;
+        errorAlert!.classList.remove("d-none");
+        return;
+    }
+
+    if (!result) {
+        contentDiv!.hidden = true;
+        notFoundMessageDiv!.hidden = false;
+
+        return;
+    }
+
+    window.location.href = "/rezerwacja";
+}
+
 export async function init() {
     const accessToken: string | undefined = requireAccessToken();
-    if (!accessToken) {
+    if (!accessToken || confirmRemoveButton === null || deleteButton === null) {
         return;
     }
 
@@ -53,14 +78,28 @@ export async function init() {
         return;
     }
 
-    const id: Number = Number(pathId);
-    const borrowingDto: BorrowingDTO | undefined = Number.isInteger(id) && id.valueOf() > 0 ? await borrowingService.Details(id) : undefined;
+    const id: Number = Number.parseInt(pathId ?? "0");
+    const borrowingDto: BorrowingDTO | undefined = await borrowingService.Details(id);
     if (!borrowingDto) {
         notFoundMessageDiv!.hidden = false;
+        contentDiv!.hidden = true;
+        return;
+    }
+    const piece: PieceDTO | undefined = await pieceService.Details(borrowingDto.piece.pieceId, accessToken);
+
+    setUpAstroElements(borrowingDto, piece?.titleName ?? "Brak tytułu");
+    contentDiv!.hidden = false;
+
+    if (borrowingDto.status !== BorrowingStatus.Reserved && borrowingDto.status !== BorrowingStatus.Returned) {
+        deleteButton.disabled = true;
         return;
     }
 
-    const piece: PieceDTO | undefined = await pieceService.Details(borrowingDto.piece.pieceId, accessToken);
-    setUpAstroElements(borrowingDto, piece?.titleName ?? "Brak tytułu");
-    contentDiv!.hidden = false;
+    confirmRemoveButton.onclick = async () => {
+        const accessToken: string | undefined = requireAccessToken();
+        if (!accessToken || deleteButton.disabled) {
+            return;
+        }
+        await deleteBorrowing(borrowingDto.borrowingId, accessToken);
+    }
 }
