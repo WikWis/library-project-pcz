@@ -14,7 +14,7 @@ const pieceStateLabels: Record<PieceState, string> = {
     [PieceState.Archived]: "Zarchiwizowany",
 };
 
-function renderReservationTableRow(borrowing: BorrowingDTO, titleNames: Map<number, string>): string {
+function renderReservationTableRowLibrarian(borrowing: BorrowingDTO, titleNames: Map<number, string>): string {
     return `
     <tr data-borrowing-id="${borrowing.borrowingId}">
                 <td>${borrowing.borrowingId}</td>
@@ -26,9 +26,24 @@ function renderReservationTableRow(borrowing: BorrowingDTO, titleNames: Map<numb
     </tr>`;
 }
 
-export function renderReservationTable(borrowings: BorrowingDTO[], titleNames: Map<number, string>): string {
+function renderReservationTableRowUser(borrowing: BorrowingDTO, titleNames: Map<number, string>): string {
+    return `
+    <tr data-borrowing-id="${borrowing.borrowingId}">
+                <td>${borrowing.borrowingId}</td>
+                <td>${titleNames.get(borrowing.piece.titleId)}</td>
+                <td>${borrowing.userId}</td>
+                <td>${pieceStateLabels[borrowing.piece.state] ?? "Nieznany"}</td>
+                <td>${borrowingStatusLabels[borrowing.status] ?? "Nieznany"}</td>
+                <td>
+                    <button id="return-button" borrowing-id="${borrowing.borrowingId}" type="button" class="btn btn-primary" data-bs-toggle="modal"
+                            data-bs-target="#confirmReturnModal">Zwróć</button>
+                </td>
+    </tr>`;
+}
+
+export function renderReservationTable(borrowings: BorrowingDTO[], titleNames: Map<number, string>, isReader: boolean): string {
     const tableRows: string = borrowings.map(borrowing =>
-        renderReservationTableRow(borrowing, titleNames)
+        isReader ? renderReservationTableRowUser(borrowing, titleNames) : renderReservationTableRowLibrarian(borrowing, titleNames)
     ).join("\n");
 
     return `
@@ -44,7 +59,7 @@ export function renderReservationTable(borrowings: BorrowingDTO[], titleNames: M
             </tr>
             </thead>
             <tbody>
-                ${tableRows || '<tr><td colspan="6" class="text-center">Brak rezerwacji i wypożyczeń.</td></tr>'}
+                ${tableRows}
             </tbody>
         </table>
     `;

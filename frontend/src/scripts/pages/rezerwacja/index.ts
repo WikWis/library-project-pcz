@@ -79,7 +79,7 @@ const pageDataProvider: PageDataProviderInterface<BorrowingDTO> = new class impl
 
 const pageRenderer: PageRendererInterface<BorrowingDTO> = new class implements PageRendererInterface<BorrowingDTO> {
     render(data: BorrowingDTO[]): string {
-        return renderReservationTable(data, titleNames);
+        return renderReservationTable(data, titleNames, checkUserRole("reader"));
     }
 }
 

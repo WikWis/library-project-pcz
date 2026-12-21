@@ -33,6 +33,9 @@ import MenuSearch from "../components/menu/MenuSearch.astro";
                 <div class="librarian-only d-none">
                     <MenuItem href="/rezerwacja">Rezerwacje</MenuItem>
                 </div>
+                <div class="reader-only d-none">
+                    <MenuItem href="/rezerwacja/moje">Moje rezerwacje</MenuItem>
+                </div>
                 <MenuItem href="/o-nas">O nas</MenuItem>
                 <MenuItem href="/kontakt">Kontakt</MenuItem>
                 <MenuSearch/>
@@ -54,8 +57,10 @@ import MenuSearch from "../components/menu/MenuSearch.astro";
 </body>
 <script>
     import 'bootstrap/dist/js/bootstrap.bundle.min.js'
-    import {updateWebsiteForLibrarian} from "../scripts/pages/librarian-mode/update-website-for-librarian.ts";
+    import {updateWebsiteForLibrarian} from "../scripts/pages/update-website-for/update-website-for-librarian.ts";
+    import {updateWebsiteForReader} from "../scripts/pages/update-website-for/update-website-for-renderer.ts";
 
     updateWebsiteForLibrarian()
+    updateWebsiteForReader()
 </script>
 </html>
