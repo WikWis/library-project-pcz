@@ -19,8 +19,7 @@ export class BorrowingReserveSubject extends SaveSubject<CreateBorrowingDTO> {
 
     async saveElement(element: CreateBorrowingDTO): Promise<boolean> {
         const borrowingService: BorrowingServiceInterface = new BorrowingService();
-        const result: BorrowingDTO | string = await borrowingService.Reserve(element, this.accessToken)
-            .catch(() => "Nie udało się połączyć z serwerem. Spróbuj ponownie później.");
+        const result: BorrowingDTO | string = await borrowingService.Reserve(element, this.accessToken);
 
         this._isCreated = typeof result !== "string" && result?.borrowingId > 0;
         this._errorMessage = typeof result === "string" ? result : undefined;

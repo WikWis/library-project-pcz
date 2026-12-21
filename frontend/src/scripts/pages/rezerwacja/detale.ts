@@ -16,8 +16,15 @@ const accessAlert = document.querySelector<HTMLDivElement>("#reservation-danger-
 const borrowingIdSpan = document.querySelector<HTMLSpanElement>("#borrowing-id")
 const titleNameSpan = document.querySelector<HTMLSpanElement>("#title-name")
 const userIdSpan = document.querySelector<HTMLSpanElement>("#user-id")
+const startDateSpan = document.querySelector<HTMLSpanElement>("#borrowing-start-date")
+const endDateSpan = document.querySelector<HTMLSpanElement>("#borrowing-end-date")
 const pieceStateSpan = document.querySelector<HTMLSpanElement>("#piece-state")
 const borrowingStatusSpan = document.querySelector<HTMLSpanElement>("#borrowing-status")
+
+const confirmButton = document.querySelector<HTMLButtonElement>("#confirm-button")
+const confirmBorrowingButton = document.querySelector<HTMLButtonElement>("#confirmBorrowingButton")
+const confirmErrorAlert = document.querySelector<HTMLDivElement>("#reservation-confirm-error")
+const confirmErrorMessage = document.querySelector<HTMLSpanElement>("#reservation-confirm-error span")
 
 const deleteButton = document.querySelector<HTMLButtonElement>("#delete-button")
 const confirmRemoveButton = document.querySelector<HTMLButtonElement>("#confirmRemoveButton")
@@ -43,8 +50,25 @@ function setUpAstroElements(borrowingDto: BorrowingDTO, titleName: string) {
     borrowingIdSpan!.innerText = borrowingDto.borrowingId.toString()
     titleNameSpan!.innerText = titleName
     userIdSpan!.innerText = borrowingDto.userId
+    startDateSpan!.innerText = borrowingDto.startDate
+    endDateSpan!.innerText = borrowingDto.endDate
     pieceStateSpan!.innerText = pieceStateLabels[borrowingDto.piece.state] ?? "Nieznany"
     borrowingStatusSpan!.innerText = borrowingStatusLabels[borrowingDto.status] ?? "Nieznany"
+}
+
+async function confirmBorrowing(borrowingId: number, accessToken: string): Promise<void> {
+    confirmErrorAlert!.classList.add("d-none");
+    const result: BorrowingDTO | string = await borrowingService.Confirm(borrowingId, accessToken);
+
+    if (typeof result === "string") {
+        confirmErrorMessage!.textContent = result;
+        confirmErrorAlert!.classList.remove("d-none");
+        confirmButton!.disabled = false;
+        deleteButton!.disabled = false;
+        return;
+    }
+
+    window.location.href = "/rezerwacja";
 }
 
 async function deleteBorrowing(borrowingId: number, accessToken: string): Promise<void> {
@@ -69,7 +93,7 @@ async function deleteBorrowing(borrowingId: number, accessToken: string): Promis
 
 export async function init() {
     const accessToken: string | undefined = requireAccessToken();
-    if (!accessToken || confirmRemoveButton === null || deleteButton === null) {
+    if (!accessToken || confirmBorrowingButton === null || confirmButton === null || confirmRemoveButton === null || deleteButton === null) {
         return;
     }
 
@@ -90,11 +114,18 @@ export async function init() {
     setUpAstroElements(borrowingDto, piece?.titleName ?? "Brak tytułu");
     contentDiv!.hidden = false;
 
-    if (borrowingDto.status !== BorrowingStatus.Reserved && borrowingDto.status !== BorrowingStatus.Returned) {
-        deleteButton.disabled = true;
-        return;
+    // Init confirm button
+    confirmButton.disabled = borrowingDto.status !== BorrowingStatus.Reserved;
+    confirmBorrowingButton.onclick = async () => {
+        const accessToken: string | undefined = requireAccessToken();
+        if (!accessToken || confirmButton.disabled) {
+            return;
+        }
+        await confirmBorrowing(borrowingDto.borrowingId, accessToken);
     }
 
+    // Init delete button
+    deleteButton.disabled = borrowingDto.status !== BorrowingStatus.Reserved && borrowingDto.status !== BorrowingStatus.Returned
     confirmRemoveButton.onclick = async () => {
         const accessToken: string | undefined = requireAccessToken();
         if (!accessToken || deleteButton.disabled) {

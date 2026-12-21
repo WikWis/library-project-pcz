@@ -10,6 +10,7 @@ import ConfirmRemoveAlert from "../../components/alert/ConfirmRemoveAlert.astro"
     <div class="container">
         <DangerAlert id="reservation-danger-alert" message="Szczegóły rezerwacji są dostępne tylko dla bibliotekarzy." isHidden={true}/>
         <DangerAlert id="reservation-load-error" message="Nie udało się pobrać rezerwacji. Spróbuj ponownie później." isHidden={true}/>
+        <DangerAlert id="reservation-confirm-error" message="Nie udało się potwierdzić rezerwacji." isHidden={true}/>
         <DangerAlert id="reservation-delete-error" message="Nie udało się usunąć rezerwacji." isHidden={true}/>
 
         <div id="not-found-message" class="row" hidden>
@@ -23,7 +24,8 @@ import ConfirmRemoveAlert from "../../components/alert/ConfirmRemoveAlert.astro"
 
             <div class="row">
                 <div class="d-flex gap-2 mt-2">
-                    <button id="confirm-button" type="button" class="btn btn-success" disabled>Potwierdź</button>
+                    <button id="confirm-button" type="button" class="btn btn-success" data-bs-toggle="modal"
+                            data-bs-target="#confirmBorrowingModal">Potwierdź</button>
                     <button id="return-button" type="button" class="btn btn-primary" disabled>Zwróć</button>
                     <button id="delete-button" type="button" class="btn btn-danger" data-bs-toggle="modal"
                             data-bs-target="#confirmRemoveModal">Usuń</button>
@@ -31,6 +33,7 @@ import ConfirmRemoveAlert from "../../components/alert/ConfirmRemoveAlert.astro"
             </div>
         </div>
 
+        <ConfirmRemoveAlert idPrefix="confirmBorrowing" isDanger={false} message="Czy na pewno chcesz potwierdzić rezerwację i wypożyczyć egzemplarz?"/>
         <ConfirmRemoveAlert message="Czy na pewno chcesz usunąć ten wpis z historii wypożyczeń?"/>
     </div>
 </BaseLayout>
@@ -38,5 +41,5 @@ import ConfirmRemoveAlert from "../../components/alert/ConfirmRemoveAlert.astro"
 <script>
     import {init} from "../../scripts/pages/rezerwacja/detale.ts";
 
-    init().catch(() => document.querySelector("#reservation-load-error")?.classList.remove("d-none"))
+    await init()
 </script>

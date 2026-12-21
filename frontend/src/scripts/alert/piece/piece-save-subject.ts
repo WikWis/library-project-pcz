@@ -14,8 +14,7 @@ export class PieceSaveSubject extends SaveSubject<CreatePieceDTO> {
 
     async saveElement(element: CreatePieceDTO): Promise<boolean> {
         const pieceService: PieceServiceInterface = new PieceService();
-        const savedPiece: PieceDTO | undefined = await pieceService.Create(element.titleId, element, this.accessToken)
-            .catch(() => undefined);
+        const savedPiece: PieceDTO | undefined = await pieceService.Create(element.titleId, element, this.accessToken);
 
         this._isCreated = savedPiece !== undefined;
         this.notify();

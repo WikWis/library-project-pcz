@@ -13,7 +13,7 @@ export class PieceDetailsSubject extends DetailsSubject<PieceDTO> {
 
     async getDetailsElement(id: number): Promise<PieceDTO | undefined> {
         const pieceService: PieceServiceInterface = new PieceService();
-        this._element = await pieceService.Details(id, this.accessToken).catch(() => undefined);
+        this._element = await pieceService.Details(id, this.accessToken);
 
         this._gotElement = this._element !== undefined;
         this.notify();

@@ -1,26 +1,30 @@
 ---
 interface Props {
     message: string,
+    idPrefix?: string,
+    isDanger?: boolean,
 }
 
 const {
     message,
+    idPrefix = "confirmRemove",
+    isDanger = true,
 } = Astro.props
 ---
-<div class="modal fade" id="confirmRemoveModal" tabindex="-1" aria-labelledby="confirmRemoveModalLabel"
+<div class="modal fade" id={idPrefix + "Modal"} tabindex="-1" aria-labelledby={idPrefix + "ModalLabel"}
      aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h1 class="modal-title fs-5" id="confirmRemoveModalLabel">Czy jesteś pewny?</h1>
+                <h1 class="modal-title fs-5" id={idPrefix + "ModalLabel"}>Czy jesteś pewny?</h1>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body">
                 {message}
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-success" data-bs-dismiss="modal">Nie</button>
-                <button type="button" class="btn btn-danger" data-bs-dismiss="modal" id="confirmRemoveButton">
+                <button type="button" class={isDanger ? "btn btn-success" : "btn btn-secondary"} data-bs-dismiss="modal">Nie</button>
+                <button type="button" class={isDanger ? "btn btn-danger" : "btn btn-success"} data-bs-dismiss="modal" id={idPrefix + "Button"}>
                     Tak
                 </button>
             </div>
