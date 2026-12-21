@@ -11,6 +11,7 @@ import ConfirmRemoveAlert from "../../components/alert/ConfirmRemoveAlert.astro"
         <DangerAlert id="reservation-danger-alert" message="Szczegóły rezerwacji są dostępne tylko dla bibliotekarzy." isHidden={true}/>
         <DangerAlert id="reservation-load-error" message="Nie udało się pobrać rezerwacji. Spróbuj ponownie później." isHidden={true}/>
         <DangerAlert id="reservation-confirm-error" message="Nie udało się potwierdzić rezerwacji." isHidden={true}/>
+        <DangerAlert id="reservation-return-error" message="Nie udało się zarejestrować zwrotu egzemplarza." isHidden={true}/>
         <DangerAlert id="reservation-delete-error" message="Nie udało się usunąć rezerwacji." isHidden={true}/>
 
         <div id="not-found-message" class="row" hidden>
@@ -26,7 +27,8 @@ import ConfirmRemoveAlert from "../../components/alert/ConfirmRemoveAlert.astro"
                 <div class="d-flex gap-2 mt-2">
                     <button id="confirm-button" type="button" class="btn btn-success" data-bs-toggle="modal"
                             data-bs-target="#confirmBorrowingModal">Potwierdź</button>
-                    <button id="return-button" type="button" class="btn btn-primary" disabled>Zwróć</button>
+                    <button id="return-button" type="button" class="btn btn-primary" data-bs-toggle="modal"
+                            data-bs-target="#confirmReturnModal">Zwróć</button>
                     <button id="delete-button" type="button" class="btn btn-danger" data-bs-toggle="modal"
                             data-bs-target="#confirmRemoveModal">Usuń</button>
                 </div>
@@ -34,6 +36,7 @@ import ConfirmRemoveAlert from "../../components/alert/ConfirmRemoveAlert.astro"
         </div>
 
         <ConfirmRemoveAlert idPrefix="confirmBorrowing" isDanger={false} message="Czy na pewno chcesz potwierdzić rezerwację i wypożyczyć egzemplarz?"/>
+        <ConfirmRemoveAlert idPrefix="confirmReturn" isDanger={false} message="Czy na pewno chcesz zarejestrować zwrot egzemplarza?"/>
         <ConfirmRemoveAlert message="Czy na pewno chcesz usunąć ten wpis z historii wypożyczeń?"/>
     </div>
 </BaseLayout>

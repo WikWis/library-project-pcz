@@ -26,6 +26,11 @@ const confirmBorrowingButton = document.querySelector<HTMLButtonElement>("#confi
 const confirmErrorAlert = document.querySelector<HTMLDivElement>("#reservation-confirm-error")
 const confirmErrorMessage = document.querySelector<HTMLSpanElement>("#reservation-confirm-error span")
 
+const returnButton = document.querySelector<HTMLButtonElement>("#return-button")
+const confirmReturnButton = document.querySelector<HTMLButtonElement>("#confirmReturnButton")
+const returnErrorAlert = document.querySelector<HTMLDivElement>("#reservation-return-error")
+const returnErrorMessage = document.querySelector<HTMLSpanElement>("#reservation-return-error span")
+
 const deleteButton = document.querySelector<HTMLButtonElement>("#delete-button")
 const confirmRemoveButton = document.querySelector<HTMLButtonElement>("#confirmRemoveButton")
 const errorAlert = document.querySelector<HTMLDivElement>("#reservation-delete-error")
@@ -71,6 +76,19 @@ async function confirmBorrowing(borrowingId: number, accessToken: string): Promi
     window.location.href = "/rezerwacja";
 }
 
+async function returnBorrowing(borrowingId: number, accessToken: string): Promise<void> {
+    returnErrorAlert!.classList.add("d-none");
+    const result: BorrowingDTO | string = await borrowingService.Return(borrowingId, accessToken);
+
+    if (typeof result === "string") {
+        returnErrorMessage!.textContent = result;
+        returnErrorAlert!.classList.remove("d-none");
+        return;
+    }
+
+    window.location.href = "/rezerwacja";
+}
+
 async function deleteBorrowing(borrowingId: number, accessToken: string): Promise<void> {
     errorAlert!.classList.add("d-none");
     const result: boolean | string = await borrowingService.Delete(borrowingId, accessToken);
@@ -93,7 +111,8 @@ async function deleteBorrowing(borrowingId: number, accessToken: string): Promis
 
 export async function init() {
     const accessToken: string | undefined = requireAccessToken();
-    if (!accessToken || confirmBorrowingButton === null || confirmButton === null || confirmRemoveButton === null || deleteButton === null) {
+    if (!accessToken || confirmBorrowingButton === null || confirmButton === null ||
+        confirmReturnButton === null || returnButton === null || confirmRemoveButton === null || deleteButton === null) {
         return;
     }
 
@@ -122,6 +141,16 @@ export async function init() {
             return;
         }
         await confirmBorrowing(borrowingDto.borrowingId, accessToken);
+    }
+
+    // Init return button
+    returnButton.disabled = borrowingDto.status !== BorrowingStatus.Borrowed;
+    confirmReturnButton.onclick = async () => {
+        const accessToken: string | undefined = requireAccessToken();
+        if (!accessToken || returnButton.disabled) {
+            return;
+        }
+        await returnBorrowing(borrowingDto.borrowingId, accessToken);
     }
 
     // Init delete button
