@@ -1,0 +1,37 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import BorrowingDetails from "../../components/borrowing/BorrowingDetails.astro";
+import DangerAlert from "../../components/alert/DangerAlert.astro";
+---
+<BaseLayout>
+    <h1>Rezerwacje</h1>
+
+    <div class="container">
+        <DangerAlert id="reservation-danger-alert" message="Szczegóły rezerwacji są dostępne tylko dla bibliotekarzy." isHidden={true}/>
+        <DangerAlert id="reservation-load-error" message="Nie udało się pobrać rezerwacji. Spróbuj ponownie później." isHidden={true}/>
+
+        <div id="not-found-message" class="row" hidden>
+            <p>Nie znaleziono rezerwacji.</p>
+        </div>
+
+        <div id="content" class="librarian-only d-none" hidden>
+            <div class="row">
+                <BorrowingDetails/>
+            </div>
+
+            <div class="row">
+                <div class="d-flex gap-2 mt-2">
+                    <button id="confirm-button" type="button" class="btn btn-success" disabled>Potwierdź</button>
+                    <button id="return-button" type="button" class="btn btn-primary" disabled>Zwróć</button>
+                    <button id="delete-button" type="button" class="btn btn-danger" disabled>Usuń</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</BaseLayout>
+
+<script>
+    import {init} from "../../scripts/pages/rezerwacja/detale.ts";
+
+    init().catch(() => document.querySelector("#reservation-load-error")?.classList.remove("d-none"))
+</script>

@@ -1,4 +1,4 @@
-import {type BorrowingStatus} from "../dto/borrowing/borrowing-status.ts";
+import {BorrowingStatus} from "../dto/borrowing/borrowing-status.ts";
 import type {BorrowingDTO} from "../dto/borrowing/borrowing-dto.ts";
 import type {CreateBorrowingDTO} from "../dto/borrowing/create-borrowing-dto.ts";
 import {config} from "../config/config.ts";
@@ -6,6 +6,8 @@ import axios, {type AxiosRequestConfig} from "axios";
 
 export interface BorrowingServiceInterface {
     Index(status?: BorrowingStatus, userId?: string, page?: Number, pageSize?: Number): Promise<BorrowingDTO[]>
+
+    Details(borrowingId: Number): Promise<BorrowingDTO | undefined>
 
     Reserve(createBorrowingDto: CreateBorrowingDTO, accessToken: string): Promise<BorrowingDTO | string>
 
@@ -42,6 +44,26 @@ export class BorrowingService implements BorrowingServiceInterface {
         }
 
         return response.data;
+    }
+
+    async Details(borrowingId: Number): Promise<BorrowingDTO | undefined> {
+        const statuses = [BorrowingStatus.Reserved, BorrowingStatus.Borrowed, BorrowingStatus.Returned];
+        const pageSize = 100;
+
+        for (const status of statuses) {
+            let page = 0;
+            let batch: BorrowingDTO[];
+            do {
+                batch = await this.Index(status, undefined, page, pageSize);
+                const borrowing: BorrowingDTO | undefined = batch.find(item => item.borrowingId === borrowingId.valueOf());
+                if (borrowing) {
+                    return borrowing;
+                }
+                page++;
+            } while (batch.length === pageSize);
+        }
+
+        return undefined;
     }
 
     async Reserve(createBorrowingDto: CreateBorrowingDTO, accessToken: string): Promise<BorrowingDTO | string> {

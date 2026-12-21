@@ -22,13 +22,7 @@ function renderReservationTableRow(borrowing: BorrowingDTO, titleNames: Map<numb
                 <td>${borrowing.userId}</td>
                 <td>${pieceStateLabels[borrowing.piece.state] ?? "Nieznany"}</td>
                 <td>${borrowingStatusLabels[borrowing.status] ?? "Nieznany"}</td>
-                <td>
-                    <div class="d-flex flex-wrap gap-2">
-                        <button type="button" class="btn btn-success btn-sm" data-action="confirm" disabled>Potwierdź</button>
-                        <button type="button" class="btn btn-primary btn-sm" data-action="return" disabled>Zwróć</button>
-                        <button type="button" class="btn btn-danger btn-sm" data-action="delete" disabled>Usuń</button>
-                    </div>
-                </td>
+                <td><a href="/rezerwacja/detale?id=${borrowing.borrowingId}">Detale</a></td>
     </tr>`;
 }
 
@@ -46,11 +40,11 @@ export function renderReservationTable(borrowings: BorrowingDTO[], titleNames: M
                 <th scope="col">Użytkownik</th>
                 <th scope="col">Stan egzemplarza</th>
                 <th scope="col">Status</th>
-                <th scope="col">Akcje</th>
+                <th scope="col">Rezerwacja</th>
             </tr>
             </thead>
             <tbody>
-                ${tableRows || '<tr><td colspan="4" class="text-center">Brak rezerwacji i wypożyczeń.</td></tr>'}
+                ${tableRows || '<tr><td colspan="6" class="text-center">Brak rezerwacji i wypożyczeń.</td></tr>'}
             </tbody>
         </table>
     `;
