@@ -15,6 +15,9 @@ const titleNameSpan = document.querySelector<HTMLSpanElement>("#title-name")
 const pieceStateSpan = document.querySelector<HTMLSpanElement>("#piece-state")
 const borrowingHistoryBody = document.querySelector<HTMLTableSectionElement>("#borrowing-history")
 
+const confirmRemoveButton = document.querySelector<HTMLButtonElement>("#confirmRemoveButton")
+const errorAlert = document.querySelector<HTMLDivElement>("#piece-danger-alert")
+
 const pieceService: PieceServiceInterface = new PieceService();
 
 const pieceStateLabels: Record<PieceState, string> = {
@@ -32,7 +35,7 @@ function setUpAstroElements(pieceDto: PieceDTO) {
 
 export async function init() {
     const accessToken: string | undefined = requireAccessToken();
-    if (!accessToken) {
+    if (!accessToken || confirmRemoveButton === null || errorAlert === null) {
         return;
     }
 
@@ -45,4 +48,19 @@ export async function init() {
 
     setUpAstroElements(pieceDto);
     contentDiv!.hidden = false;
+
+    confirmRemoveButton.onclick = async () => {
+        const accessToken: string | undefined = requireAccessToken();
+        if (!accessToken) {
+            return;
+        }
+
+        const isDeleted: boolean = await pieceService.Delete(pieceDto.pieceId, accessToken);
+        if (!isDeleted) {
+            errorAlert.classList.remove("d-none");
+            return;
+        }
+
+        window.location.href = "/egzemplarz";
+    }
 }
