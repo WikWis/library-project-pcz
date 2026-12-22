@@ -15,6 +15,7 @@ const titleNameSpan = document.querySelector<HTMLSpanElement>("#title-name")
 const pieceStateSpan = document.querySelector<HTMLSpanElement>("#piece-state")
 const borrowingHistoryBody = document.querySelector<HTMLTableSectionElement>("#borrowing-history")
 
+const editButton = document.querySelector<HTMLAnchorElement>("#edit-button")
 const confirmRemoveButton = document.querySelector<HTMLButtonElement>("#confirmRemoveButton")
 const errorAlert = document.querySelector<HTMLDivElement>("#piece-danger-alert")
 
@@ -31,6 +32,7 @@ function setUpAstroElements(pieceDto: PieceDTO) {
     titleNameSpan!.innerText = pieceDto.titleName ?? "Brak tytułu"
     pieceStateSpan!.innerText = pieceStateLabels[pieceDto.state] ?? "Nieznany"
     borrowingHistoryBody!.innerHTML = renderBorrowingHistory(pieceDto.borrowingHistory)
+    editButton!.href = `/egzemplarz/edytuj?id=${pieceDto.pieceId}`
 }
 
 export async function init() {
