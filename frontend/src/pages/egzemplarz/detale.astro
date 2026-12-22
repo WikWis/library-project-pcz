@@ -1,9 +1,35 @@
 ---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PieceDetails from "../../components/piece/PieceDetails.astro";
+import DangerAlert from "../../components/alert/DangerAlert.astro";
 ---
-<div id="id"></div>
+<BaseLayout>
+    <h1>Egzemplarze</h1>
+
+    <div class="container">
+        <DangerAlert id="piece-load-error" message="Nie udało się pobrać egzemplarza. Spróbuj ponownie później." isHidden={true}/>
+
+        <div id="not-found-message" class="row" hidden>
+            <p>Nie znaleziono egzemplarza.</p>
+        </div>
+
+        <div id="content" hidden>
+            <div class="row">
+                <PieceDetails/>
+            </div>
+
+            <div class="row librarian-only d-none">
+                <div class="d-flex gap-2 mt-2">
+                    <button id="edit-button" type="button" class="btn btn-success" disabled>Edytuj</button>
+                    <button id="delete-button" type="button" class="btn btn-danger" disabled>Usuń</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</BaseLayout>
 
 <script>
     import {init} from "../../scripts/pages/egzemplarz/detale.ts";
 
-    init()
+    await init()
 </script>

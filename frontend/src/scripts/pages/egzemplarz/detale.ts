@@ -1,8 +1,48 @@
-export function init() {
-    const params: URLSearchParams = new URLSearchParams(window.location.search);
-    const id: string | null = params.get("id");
+import {requireAccessToken} from "../../auth/require-access-token.ts";
+import type {PieceDTO} from "../../../dto/piece/piece-dto.ts";
+import {PieceState} from "../../../dto/piece/piece-state.ts";
+import {PieceService, type PieceServiceInterface} from "../../../services/piece-service.ts";
+import {renderBorrowingHistory} from "../../renderers/piece/piece-details-render.ts";
 
-    const textContent = document.querySelector<HTMLDivElement>("#id");
+const params: URLSearchParams = new URLSearchParams(window.location.search);
+const pathId: string | null = params.get("id");
 
-    textContent!.textContent = id ?? "0"
+const notFoundMessageDiv = document.querySelector<HTMLDivElement>("#not-found-message")
+const contentDiv = document.querySelector<HTMLDivElement>("#content")
+
+const pieceIdSpan = document.querySelector<HTMLSpanElement>("#piece-id")
+const titleNameSpan = document.querySelector<HTMLSpanElement>("#title-name")
+const pieceStateSpan = document.querySelector<HTMLSpanElement>("#piece-state")
+const borrowingHistoryBody = document.querySelector<HTMLTableSectionElement>("#borrowing-history")
+
+const pieceService: PieceServiceInterface = new PieceService();
+
+const pieceStateLabels: Record<PieceState, string> = {
+    [PieceState.Good]: "Dobry",
+    [PieceState.Damaged]: "Uszkodzony",
+    [PieceState.Archived]: "Zarchiwizowany",
+};
+
+function setUpAstroElements(pieceDto: PieceDTO) {
+    pieceIdSpan!.innerText = pieceDto.pieceId.toString()
+    titleNameSpan!.innerText = pieceDto.titleName ?? "Brak tytułu"
+    pieceStateSpan!.innerText = pieceStateLabels[pieceDto.state] ?? "Nieznany"
+    borrowingHistoryBody!.innerHTML = renderBorrowingHistory(pieceDto.borrowingHistory)
+}
+
+export async function init() {
+    const accessToken: string | undefined = requireAccessToken();
+    if (!accessToken) {
+        return;
+    }
+
+    const id: number = Number(pathId ?? "0");
+    const pieceDto: PieceDTO | undefined = await pieceService.Details(id, accessToken);
+    if (!pieceDto) {
+        notFoundMessageDiv!.hidden = false;
+        return;
+    }
+
+    setUpAstroElements(pieceDto);
+    contentDiv!.hidden = false;
 }
