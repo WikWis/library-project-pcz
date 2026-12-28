@@ -1,0 +1,21 @@
+---
+export interface Props {
+    name: string
+    imageUrl: string
+    href: string
+}
+
+const {name, imageUrl, href} = Astro.props;
+---
+<section class="card shadow-sm mb-3">
+    <div class="card-body d-flex align-items-center gap-3">
+        <div class="flex-grow-1 text-break">
+            <h2 class="h4">{name}</h2>
+            <p class="mb-0"><slot/></p>
+        </div>
+        <a href={href} class="flex-shrink-0">
+            <img src={imageUrl} alt={`Strona osoby: ${name}`} width="112" height="112"
+                 class="rounded-circle object-fit-cover"/>
+        </a>
+    </div>
+</section>
