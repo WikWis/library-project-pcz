@@ -1,0 +1,29 @@
+---
+---
+<li class="list-group-item p-3">
+    <div id="menu-guest" class="d-grid gap-2">
+        <a class="btn btn-primary" href="/logowanie">Zaloguj się</a>
+        <a class="btn btn-outline-primary" href="/rejestracja">Zarejestruj się</a>
+    </div>
+
+    <div id="menu-user-data" class="d-none">
+        <small class="text-body-secondary">Zalogowano jako</small>
+        <div id="menu-user-email" class="fw-semibold text-break mb-2"></div>
+        <span class="badge text-bg-primary reader-only d-none">Czytelnik</span>
+        <span class="badge text-bg-success librarian-only d-none">Bibliotekarz</span>
+        <button id="logout-button" type="button" class="btn btn-outline-danger w-100 mt-3">Wyloguj się</button>
+    </div>
+</li>
+
+<script>
+    import {updateUserData} from "../../scripts/pages/update-website-for/update-user-data.ts";
+    import {removeAccessToken} from "../../scripts/auth/require-access-token.ts";
+
+    updateUserData();
+
+    const logoutButton = document.querySelector<HTMLButtonElement>("#logout-button");
+    logoutButton!.onclick = () => {
+        removeAccessToken()
+        window.location.href = "/logowanie";
+    }
+</script>

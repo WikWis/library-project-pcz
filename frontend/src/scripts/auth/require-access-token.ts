@@ -11,6 +11,7 @@ export function requireAccessToken(): string | undefined {
 
     return accessToken;
 }
+
 export function requireUserId(): string | undefined {
     const userId: string | undefined = accessTokenStorage.getUserId();
     if (!userId) {
@@ -28,5 +29,9 @@ export function checkUserRole(role: string): boolean {
         return false;
     }
 
-    return  accessTokenStorage.hasRole(role);
+    return accessTokenStorage.hasRole(role);
+}
+
+export function removeAccessToken() {
+    accessTokenStorage.removeAccessToken()
 }

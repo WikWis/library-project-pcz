@@ -4,6 +4,7 @@ import {LoginSubject} from "../../alert/auth/login-subject.ts";
 import {SaveObserver} from "../../alert/save/save-observer.ts";
 import {InputValidSubject} from "../../alert/input/input-valid-subject.ts";
 import {InputValidObserver} from "../../alert/input/input-valid-observer.ts";
+import {updateUserData} from "../update-website-for/update-user-data.ts";
 
 const emailInput: HTMLInputElement | null = document.querySelector<HTMLInputElement>("#login-email-input");
 const passwordInput: HTMLInputElement | null = document.querySelector<HTMLInputElement>("#login-password-input");
@@ -34,6 +35,7 @@ export async function init(): Promise<void> {
         } else {
             accessTokenStorage.removeAccessToken()
         }
+        updateUserData();
         passwordInput.value = "";
         successAlert.classList.toggle("d-none", !wasLoggedIn);
         errorAlert.classList.toggle("d-none", wasLoggedIn.valueOf());
