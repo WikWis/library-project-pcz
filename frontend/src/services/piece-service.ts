@@ -5,22 +5,30 @@ import type {PieceDTO} from "../dto/piece/piece-dto.ts";
 import type {UpdatePieceDTO} from "../dto/piece/update-piece-dto.ts";
 import type {CreatePieceDTO} from "../dto/piece/create-piece-dto.ts";
 
+/** Operations for managing physical copies of catalog titles. */
 export interface PieceServiceInterface {
+    /** Lists copies, optionally filtered by title. */
     Index(accessToken: string, titleId?: Number, page?: Number, pageSize?: Number): Promise<PieceLookupDTO[]>
 
+    /** Gets a copy and its borrowing history. */
     Details(pieceId: Number, accessToken: string): Promise<PieceDTO | undefined>
 
+    /** Adds a physical copy of an existing title. */
     Create(titleId: Number, pieceDto: CreatePieceDTO, accessToken: string): Promise<PieceDTO | undefined>
 
+    /** Changes the state of a copy. */
     Update(pieceId: Number, pieceDto: UpdatePieceDTO, accessToken: string): Promise<PieceDTO | undefined>
 
+    /** Removes a copy from the inventory. */
     Delete(pieceId: Number, accessToken: string): Promise<boolean>
 }
 
+/** Sends requests about physical copies to the library API. */
 export class PieceService implements PieceServiceInterface {
 
     private static endpoint: string = config.public.backendUrl + "/pieces"
 
+    /** Returns a page of copies or an empty list if access is denied. */
     async Index(accessToken: string, titleId?: Number, page?: Number, pageSize?: Number): Promise<PieceLookupDTO[]> {
         const config: AxiosRequestConfig = {
             headers: {
@@ -38,6 +46,7 @@ export class PieceService implements PieceServiceInterface {
         return response.status === 200 ? response.data : [];
     }
 
+    /** Returns the copy and its history, or `undefined` if the API rejects the request. */
     async Details(pieceId: Number, accessToken: string): Promise<PieceDTO | undefined> {
         const config: AxiosRequestConfig = {
             headers: {
@@ -58,6 +67,7 @@ export class PieceService implements PieceServiceInterface {
         return response.data;
     }
 
+    /** Creates a copy for the given `titleId`, which takes priority over the ID in the request body. */
     async Create(titleId: Number, pieceDto: CreatePieceDTO, accessToken: string): Promise<PieceDTO | undefined> {
         const config: AxiosRequestConfig = {
             headers: {
@@ -82,6 +92,7 @@ export class PieceService implements PieceServiceInterface {
         return response.data;
     }
 
+    /** Returns the updated copy, or `undefined` if the API rejects the changes. */
     async Update(pieceId: Number, pieceDto: UpdatePieceDTO, accessToken: string): Promise<PieceDTO | undefined> {
         const config: AxiosRequestConfig = {
             headers: {
@@ -103,6 +114,7 @@ export class PieceService implements PieceServiceInterface {
         return response.data;
     }
 
+    /** Returns `true` if the API confirms that the copy was deleted. */
     async Delete(pieceId: Number, accessToken: string): Promise<boolean> {
         const config: AxiosRequestConfig = {
             headers: {

@@ -4,28 +4,39 @@ import type {CreateBorrowingDTO} from "../dto/borrowing/create-borrowing-dto.ts"
 import {config} from "../config/config.ts";
 import axios, {type AxiosRequestConfig} from "axios";
 
+/** Operations for managing reservations, loans and returns. */
 export interface BorrowingServiceInterface {
+    /** Lists reservations and loans by status or reader. */
     Index(status?: BorrowingStatus, userId?: string, page?: Number, pageSize?: Number): Promise<BorrowingDTO[]>
 
+    /** Finds a reservation or loan by ID. */
     Details(borrowingId: Number): Promise<BorrowingDTO | undefined>
 
+    /** Reserves a copy for the signed-in reader. */
     Reserve(createBorrowingDto: CreateBorrowingDTO, accessToken: string): Promise<BorrowingDTO | string>
 
+    /** Cancels the signed-in reader's reservation. */
     Cancel(borrowingId: Number, accessToken: string): Promise<boolean | string>
 
+    /** Turns a reservation into a loan. */
     Confirm(borrowingId: Number, accessToken: string): Promise<BorrowingDTO | string>
 
+    /** Checks out a copy without a prior reservation. */
     Borrow(createBorrowingDto: CreateBorrowingDTO, accessToken: string): Promise<BorrowingDTO | string>
 
+    /** Records the return of a borrowed copy. */
     Return(borrowingId: Number, accessToken: string): Promise<BorrowingDTO | string>
 
+    /** Removes a record from the borrowing history. */
     Delete(borrowingId: Number, accessToken: string): Promise<boolean | string>
 }
 
+/** Sends reservation and loan requests to the library API. */
 export class BorrowingService implements BorrowingServiceInterface {
 
     private static endpoint: string = config.public.backendUrl + "/borrowings"
 
+    /** Gets one page of records. If both filters are set, the API uses `status` and ignores `userId`. */
     async Index(status?: BorrowingStatus, userId?: string, page?: Number, pageSize?: Number): Promise<BorrowingDTO[]> {
         const config: AxiosRequestConfig = {
             params: {
@@ -46,6 +57,7 @@ export class BorrowingService implements BorrowingServiceInterface {
         return response.data;
     }
 
+    /** Searches all statuses page by page and returns `undefined` if no record matches. */
     async Details(borrowingId: Number): Promise<BorrowingDTO | undefined> {
         const statuses = [BorrowingStatus.Reserved, BorrowingStatus.Borrowed, BorrowingStatus.Returned];
         const pageSize = 100;
@@ -66,6 +78,7 @@ export class BorrowingService implements BorrowingServiceInterface {
         return undefined;
     }
 
+    /** Returns the new reservation or an error message. */
     async Reserve(createBorrowingDto: CreateBorrowingDTO, accessToken: string): Promise<BorrowingDTO | string> {
 
         const config: AxiosRequestConfig = {
@@ -96,6 +109,7 @@ export class BorrowingService implements BorrowingServiceInterface {
         return response.data as BorrowingDTO;
     }
 
+    /** Returns `true` on cancellation, `false` if the reservation was not found, or an error message. */
     async Cancel(borrowingId: Number, accessToken: string): Promise<boolean | string> {
         const config: AxiosRequestConfig = {
             headers: {
@@ -128,6 +142,7 @@ export class BorrowingService implements BorrowingServiceInterface {
         return true;
     }
 
+    /** Returns the loan created from the reservation or an error message. */
     async Confirm(borrowingId: Number, accessToken: string): Promise<BorrowingDTO | string> {
         const config: AxiosRequestConfig = {
             headers: {
@@ -153,6 +168,7 @@ export class BorrowingService implements BorrowingServiceInterface {
         return response.data as BorrowingDTO;
     }
 
+    /** Returns the new loan for the selected reader or an error message. */
     async Borrow(createBorrowingDto: CreateBorrowingDTO, accessToken: string): Promise<BorrowingDTO | string> {
         const config: AxiosRequestConfig = {
             headers: {
@@ -182,6 +198,7 @@ export class BorrowingService implements BorrowingServiceInterface {
         return response.data as BorrowingDTO;
     }
 
+    /** Returns the loan with its return date or an error message. */
     async Return(borrowingId: Number, accessToken: string): Promise<BorrowingDTO | string> {
         const config: AxiosRequestConfig = {
             headers: {
@@ -207,6 +224,7 @@ export class BorrowingService implements BorrowingServiceInterface {
         return response.data as BorrowingDTO;
     }
 
+    /** Returns `true` on deletion, `false` if the record was not found, or an error message. */
     async Delete(borrowingId: Number, accessToken: string): Promise<boolean | string> {
         const config: AxiosRequestConfig = {
             headers: {
