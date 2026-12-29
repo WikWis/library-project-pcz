@@ -1,0 +1,12 @@
+{
+  "$schema": "./node_modules/typedoc/typedoc-config.schema.json",
+  "name": "Library Project PCZ – Frontend",
+  "entryPoints": ["src"],
+  "entryPointStrategy": "expand",
+  "excludePrivate": true,
+  "plugin": ["typedoc-plugin-markdown"],
+  "outputs": [
+    { "name": "html", "path": "docs" },
+    { "name": "markdown", "path": "docs/markdown" }
+  ]
+}

@@ -8,6 +8,8 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "docs": "astro sync && typedoc",
+    "docs:preview": "astro preview --outDir docs",
     "preview": "astro preview",
     "astro": "astro"
   },
@@ -19,5 +21,10 @@
   },
   "allowScripts": {
     "esbuild": true
+  },
+  "devDependencies": {
+    "typedoc": "^0.28.20",
+    "typedoc-plugin-markdown": "^4.14.2",
+    "typescript": "^5.9.3"
   }
 }

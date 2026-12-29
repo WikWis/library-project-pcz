@@ -66,6 +66,7 @@ pnpm-debug.log*
 .pnpm-store/
 dist/
 **/dist/
+**/docs/
 
 
 
