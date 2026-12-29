@@ -6,7 +6,7 @@ export interface TitleDTO {
     titleId: number;
     name: string;
     dateOfPublishing: string;
-    isbn: number;
+    isbn: string;
     genres: string[];
     authors: AuthorLookupDTO[];
     publisher: PublisherLookupDTO | null;

@@ -1,9 +1,40 @@
 ---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import PieceDetails from "../../components/piece/PieceDetails.astro";
+import DangerAlert from "../../components/alert/DangerAlert.astro";
+import ConfirmRemoveAlert from "../../components/alert/ConfirmRemoveAlert.astro";
 ---
-<div id="id"></div>
+<BaseLayout>
+    <h1>Egzemplarze</h1>
+
+    <div class="container">
+        <DangerAlert id="piece-load-error" message="Nie udało się pobrać egzemplarza. Spróbuj ponownie później." isHidden={true}/>
+        <DangerAlert id="piece-danger-alert" message="Nie udało się usunąć egzemplarza." isHidden={true}/>
+
+        <div id="not-found-message" class="row" hidden>
+            <p>Nie znaleziono egzemplarza.</p>
+        </div>
+
+        <div id="content" hidden>
+            <div class="row">
+                <PieceDetails/>
+            </div>
+
+            <div class="row librarian-only d-none">
+                <div class="d-flex gap-2 mt-2">
+                    <a id="edit-button" class="btn btn-success" href="/egzemplarz/edytuj?id=">Edytuj</a>
+                    <button id="delete-button" type="button" class="btn btn-danger" data-bs-toggle="modal"
+                            data-bs-target="#confirmRemoveModal">Usuń</button>
+                </div>
+            </div>
+        </div>
+
+        <ConfirmRemoveAlert message="Czy na pewno chcesz usunąć ten egzemplarz?"/>
+    </div>
+</BaseLayout>
 
 <script>
     import {init} from "../../scripts/pages/egzemplarz/detale.ts";
 
-    init()
+    await init()
 </script>

@@ -4,9 +4,17 @@ import type {TitleDTO} from "../../../dto/title/title-dto.ts";
 import {SaveSubject} from "../save/save-subject.ts";
 
 export class TitleSaveSubject extends SaveSubject<CreateTitleDTO> {
+
+    private readonly accessToken: string;
+
+    constructor(accessToken: string) {
+        super();
+        this.accessToken = accessToken;
+    }
+
     async saveElement(element: CreateTitleDTO): Promise<boolean> {
         const titleService: TitleServiceInterface = new TitleService();
-        const savedTitle: TitleDTO | undefined = await titleService.Create(element);
+        const savedTitle: TitleDTO | undefined = await titleService.Create(element, this.accessToken);
 
         this._isCreated = savedTitle !== undefined
         this.notify()

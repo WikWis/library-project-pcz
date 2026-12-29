@@ -6,23 +6,27 @@ import type {UpdatePieceDTO} from "../dto/piece/update-piece-dto.ts";
 import type {CreatePieceDTO} from "../dto/piece/create-piece-dto.ts";
 
 export interface PieceServiceInterface {
-    Index(titleId?: Number, page?: Number, pageSize?: Number): Promise<PieceLookupDTO[]>
+    Index(accessToken: string, titleId?: Number, page?: Number, pageSize?: Number): Promise<PieceLookupDTO[]>
 
-    Details(authorId: Number): Promise<PieceDTO | undefined>
+    Details(pieceId: Number, accessToken: string): Promise<PieceDTO | undefined>
 
-    Create(titleId: Number, pieceDto: CreatePieceDTO): Promise<PieceDTO | undefined>
+    Create(titleId: Number, pieceDto: CreatePieceDTO, accessToken: string): Promise<PieceDTO | undefined>
 
-    Update(pieceId: Number, pieceDto: UpdatePieceDTO): Promise<PieceDTO | undefined>
+    Update(pieceId: Number, pieceDto: UpdatePieceDTO, accessToken: string): Promise<PieceDTO | undefined>
 
-    Delete(pieceId: Number): Promise<boolean>
+    Delete(pieceId: Number, accessToken: string): Promise<boolean>
 }
 
 export class PieceService implements PieceServiceInterface {
 
     private static endpoint: string = config.public.backendUrl + "/pieces"
 
-    async Index(titleId?: Number, page?: Number, pageSize?: Number): Promise<PieceLookupDTO[]> {
+    async Index(accessToken: string, titleId?: Number, page?: Number, pageSize?: Number): Promise<PieceLookupDTO[]> {
         const config: AxiosRequestConfig = {
+            headers: {
+                Authorization: `Bearer ${accessToken}`
+            },
+            validateStatus: (status) => status === 200 || status === 401 || status === 403,
             params: {
                 titleId: titleId ?? null,
                 page: page ?? null,
@@ -31,11 +35,14 @@ export class PieceService implements PieceServiceInterface {
         }
 
         const response = await axios.get<PieceLookupDTO[]>(PieceService.endpoint, config);
-        return response.data;
+        return response.status === 200 ? response.data : [];
     }
 
-    async Details(pieceId: Number): Promise<PieceDTO | undefined> {
+    async Details(pieceId: Number, accessToken: string): Promise<PieceDTO | undefined> {
         const config: AxiosRequestConfig = {
+            headers: {
+                Authorization: `Bearer ${accessToken}`
+            },
             validateStatus: (status) => status >= 200 && status < 500,
         }
 
@@ -44,15 +51,18 @@ export class PieceService implements PieceServiceInterface {
             config
         );
 
-        if (response.status == 404) {
+        if (response.status !== 200) {
             return undefined;
         }
 
         return response.data;
     }
 
-    async Create(titleId: Number, pieceDto: CreatePieceDTO): Promise<PieceDTO | undefined> {
+    async Create(titleId: Number, pieceDto: CreatePieceDTO, accessToken: string): Promise<PieceDTO | undefined> {
         const config: AxiosRequestConfig = {
+            headers: {
+                Authorization: `Bearer ${accessToken}`
+            },
             validateStatus: (status) => status >= 200 && status < 500,
             params: {
                 titleId: titleId,
@@ -65,15 +75,18 @@ export class PieceService implements PieceServiceInterface {
             config
         );
 
-        if (response.status == 400 || response.status == 404) {
+        if (response.status !== 201) {
             return undefined;
         }
 
         return response.data;
     }
 
-    async Update(pieceId: Number, pieceDto: UpdatePieceDTO): Promise<PieceDTO | undefined> {
+    async Update(pieceId: Number, pieceDto: UpdatePieceDTO, accessToken: string): Promise<PieceDTO | undefined> {
         const config: AxiosRequestConfig = {
+            headers: {
+                Authorization: `Bearer ${accessToken}`
+            },
             validateStatus: (status) => status >= 200 && status < 500,
         }
 
@@ -83,32 +96,26 @@ export class PieceService implements PieceServiceInterface {
             config
         );
 
-        if (response.status == 404 || response.status == 400) {
+        if (response.status !== 200) {
             return undefined;
         }
 
         return response.data;
     }
 
-    async Delete(pieceId: Number): Promise<boolean> {
+    async Delete(pieceId: Number, accessToken: string): Promise<boolean> {
         const config: AxiosRequestConfig = {
+            headers: {
+                Authorization: `Bearer ${accessToken}`
+            },
             validateStatus: (status) => status >= 200 && status < 500,
         }
 
-        const response = await axios.delete<PieceDTO>(
+        const response = await axios.delete(
             PieceService.endpoint + `/${pieceId}`,
             config
         );
 
-        if (response.status == 204) {
-            return true;
-        }
-
-        if (response.status == 404 || response.status == 400) {
-            return false;
-        }
-
-        return false
+        return response.status === 204;
     }
-
 }

@@ -14,21 +14,25 @@ export class PageSwitcher<T> implements PageSwitcherInterface {
     private pageRenderer: PageRendererInterface<T>;
     private pageContainer: Element;
     private pageDataProvider: PageDataProviderInterface<T>
+    private readonly onPageRendered?: () => void;
 
     constructor(
         pageDataProvider: PageDataProviderInterface<T>,
         pageRenderer: PageRendererInterface<T>,
         pageContainer: Element,
+        onPageRendered?: () => void,
     ) {
         this.pageNumberProvider = new PageNumberProvider();
         this.pageRenderer = pageRenderer;
         this.pageContainer = pageContainer;
         this.pageDataProvider = pageDataProvider
+        this.onPageRendered = onPageRendered;
     }
 
     private async changePage(pageNumber: Number): Promise<void> {
         const data: T[] = await this.pageDataProvider.providePage(pageNumber);
         this.pageContainer.innerHTML = this.pageRenderer.render(data);
+        this.onPageRendered?.();
     }
 
     public async nextPage(): Promise<void> {

@@ -2,6 +2,6 @@ export interface TitleLookupDTO {
     titleId: number;
     name: string;
     dateOfPublishing: string;
-    isbn: number;
+    isbn: string;
     genres: string[];
 }

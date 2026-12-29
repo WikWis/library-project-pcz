@@ -1,3 +1,4 @@
+import {requireAccessToken} from "../../auth/require-access-token.ts";
 import type {AuthorDTO} from "../../../dto/author/author-dto.ts";
 import type {UpdateAuthorDTO} from "../../../dto/author/update-author-dto.ts";
 
@@ -76,8 +77,8 @@ function setupDetailsObserver(elements: AuthorFormElements): AuthorDetailsSubjec
     return subject;
 }
 
-function setupUpdateObserver(elements: AuthorFormElements): AuthorUpdateSubject {
-    const subject = new AuthorUpdateSubject();
+function setupUpdateObserver(elements: AuthorFormElements, accessToken: string): AuthorUpdateSubject {
+    const subject = new AuthorUpdateSubject(accessToken);
 
     const observer = new SaveObserver((wasAuthorSaved: Boolean) => {
         elements.successAlert.classList.toggle("d-none", !wasAuthorSaved);
@@ -118,6 +119,12 @@ function setupSubmitButton(id: Number, elements: AuthorFormElements, updateSubje
 }
 
 export async function init(): Promise<void> {
+    // Prepare author update
+    const accessToken: string | undefined = requireAccessToken();
+    if (!accessToken) {
+        return;
+    }
+
     const elements: AuthorFormElements = getFormElements();
 
     const params = new URLSearchParams(window.location.search);
@@ -135,8 +142,7 @@ export async function init(): Promise<void> {
         return;
     }
 
-    // Prepare author update
-    const updateSubject: AuthorUpdateSubject = setupUpdateObserver(elements);
+    const updateSubject: AuthorUpdateSubject = setupUpdateObserver(elements, accessToken);
 
     // Prepare input validation
     const validationSubject: InputValidSubject = setupValidationObserver(elements);

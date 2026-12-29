@@ -1,0 +1,24 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import SuccessAlert from "../components/alert/SuccessAlert.astro";
+import DangerAlert from "../components/alert/DangerAlert.astro";
+import RegisterForm from "../components/auth/RegisterForm.astro";
+---
+<BaseLayout>
+    <h1>Rejestracja</h1>
+    <p>Załóż konto czytelnika w bibliotece.</p>
+
+    <div class="col-lg-7 col-xl-6 mx-auto">
+        <SuccessAlert id="register-success-alert" message="Konto zostało utworzone. Możesz się teraz zalogować." isHidden={true}/>
+        <DangerAlert id="register-danger-alert" message="Nie udało się utworzyć konta. Sprawdź dane lub spróbuj ponownie później." isHidden={true}/>
+
+        <RegisterForm buttonMessage="Zarejestruj się"/>
+        <p class="mt-3 text-center">Masz już konto? <a href="/logowanie">Zaloguj się</a></p>
+    </div>
+</BaseLayout>
+
+<script>
+    import {init} from "../scripts/pages/rejestracja";
+
+    init()
+</script>

@@ -1,0 +1,28 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import SuccessAlert from "../../components/alert/SuccessAlert.astro";
+import DangerAlert from "../../components/alert/DangerAlert.astro";
+import PieceForm from "../../components/piece/PieceForm.astro";
+---
+<BaseLayout>
+    <h1>Egzemplarze</h1>
+    <p>Edytuj stan egzemplarza.</p>
+
+    <SuccessAlert id="piece-success-alert" message="Udało się zapisać egzemplarz." isHidden={true}/>
+    <DangerAlert id="piece-danger-alert" message="Nie udało się zapisać egzemplarza." isHidden={true}/>
+    <DangerAlert id="piece-access-alert" message="Tylko bibliotekarz może edytować egzemplarz." isHidden={true}/>
+
+    <div id="not-found-message" class="row" hidden>
+        <p>Nie znaleziono egzemplarza.</p>
+    </div>
+
+    <div id="content" hidden>
+        <PieceForm buttonMessage="Edytuj" isEdit={true}/>
+    </div>
+</BaseLayout>
+
+<script>
+    import {init} from "../../scripts/pages/egzemplarz/edytuj.ts";
+
+    init()
+</script>

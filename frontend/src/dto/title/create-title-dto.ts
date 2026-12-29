@@ -4,7 +4,7 @@ import type {PublisherLookupDTO} from "../publisher/publisher-lookup-dto.ts";
 export interface CreateTitleDTO {
     name: string;
     dateOfPublishing: string;
-    isbn: number;
+    isbn: string;
     genres: string[];
     authors: AuthorLookupDTO[];
     publisher: PublisherLookupDTO | null;

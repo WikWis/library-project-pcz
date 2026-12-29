@@ -1,3 +1,4 @@
+import {requireAccessToken} from "../../auth/require-access-token.ts";
 import type {TitleDTO} from "../../../dto/title/title-dto.ts";
 import type {UpdateTitleDTO} from "../../../dto/title/update-title-dto.ts";
 import type {AuthorLookupDTO} from "../../../dto/author/author-lookup-dto.ts";
@@ -155,7 +156,7 @@ function createTitleDTO(id: Number, elements: TitleFormElements): UpdateTitleDTO
         titleId: id.valueOf(),
         name: elements.nameInput.value.trim(),
         dateOfPublishing: elements.dateOfPublishingInput.value,
-        isbn: Number.parseInt(elements.isbnInput.value, 10),
+        isbn: elements.isbnInput.value,
 
         genres: getSelectedGenres().map(genre => genre.value),
 
@@ -175,8 +176,8 @@ function createTitleDTO(id: Number, elements: TitleFormElements): UpdateTitleDTO
 }
 
 // Subject and Observer configuration
-function setupDetailsObserver(elements: TitleFormElements): TitleDetailsSubject {
-    const subject = new TitleDetailsSubject();
+function setupDetailsObserver(elements: TitleFormElements, accessToken: string): TitleDetailsSubject {
+    const subject = new TitleDetailsSubject(accessToken);
 
     const observer = new DetailsObserver<TitleDTO | undefined>(title => {
         if (!title) {
@@ -193,8 +194,8 @@ function setupDetailsObserver(elements: TitleFormElements): TitleDetailsSubject 
     return subject;
 }
 
-function setupUpdateSubject(elements: TitleFormElements): TitleUpdateSubject {
-    const subject = new TitleUpdateSubject();
+function setupUpdateSubject(elements: TitleFormElements, accessToken: string): TitleUpdateSubject {
+    const subject = new TitleUpdateSubject(accessToken);
 
     const observer = new SaveObserver((wasTitleUpdated: Boolean) => {
         elements.successAlert.classList.toggle("d-none", !wasTitleUpdated);
@@ -251,11 +252,16 @@ export async function init(): Promise<void> {
         return;
     }
 
+    const accessToken: string | undefined = requireAccessToken();
+    if (!accessToken) {
+        return;
+    }
+
     // Load authors and publishers
     await loadCheckboxes(elements);
 
     // Get title details
-    const detailsSubject: TitleDetailsSubject = setupDetailsObserver(elements);
+    const detailsSubject: TitleDetailsSubject = setupDetailsObserver(elements, accessToken);
 
     const title: TitleDTO | undefined = await detailsSubject.getDetailsElement(id);
     if (!title) {
@@ -264,7 +270,7 @@ export async function init(): Promise<void> {
     }
 
     // Prepare title update
-    const updateSubject: TitleUpdateSubject = setupUpdateSubject(elements);
+    const updateSubject: TitleUpdateSubject = setupUpdateSubject(elements, accessToken);
 
     // Prepare input validation
     const validationSubject: InputValidSubject = setupValidationSubject(elements);

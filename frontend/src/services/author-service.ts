@@ -10,11 +10,11 @@ export interface AuthorServiceInterface {
 
     Details(authorId: Number): Promise<AuthorDTO | undefined>
 
-    Create(authorDto: CreateAuthorDTO): Promise<AuthorDTO | undefined>
+    Create(authorDto: CreateAuthorDTO, accessToken: string): Promise<AuthorDTO | undefined>
 
-    Update(authorId: Number, authorDto: UpdateAuthorDTO): Promise<AuthorDTO | undefined>
+    Update(authorId: Number, authorDto: UpdateAuthorDTO, accessToken: string): Promise<AuthorDTO | undefined>
 
-    Delete(authorId: Number): Promise<boolean>
+    Delete(authorId: Number, accessToken: string): Promise<boolean>
 }
 
 export class AuthorService implements AuthorServiceInterface {
@@ -52,8 +52,11 @@ export class AuthorService implements AuthorServiceInterface {
         return response.data;
     }
 
-    async Create(authorDto: CreateAuthorDTO): Promise<AuthorDTO | undefined> {
+    async Create(authorDto: CreateAuthorDTO, accessToken: string): Promise<AuthorDTO | undefined> {
         const config: AxiosRequestConfig = {
+            headers: {
+                Authorization: `Bearer ${accessToken}`
+            },
             validateStatus: (status) => status >= 200 && status < 500,
         }
 
@@ -63,15 +66,18 @@ export class AuthorService implements AuthorServiceInterface {
             config
         );
 
-        if (response.status == 400) {
+        if (response.status !== 201) {
             return undefined;
         }
 
         return response.data;
     }
 
-    async Update(authorId: Number, authorDto: UpdateAuthorDTO): Promise<AuthorDTO | undefined> {
+    async Update(authorId: Number, authorDto: UpdateAuthorDTO, accessToken: string): Promise<AuthorDTO | undefined> {
         const config: AxiosRequestConfig = {
+            headers: {
+                Authorization: `Bearer ${accessToken}`
+            },
             validateStatus: (status) => status >= 200 && status < 500,
         }
 
@@ -81,32 +87,26 @@ export class AuthorService implements AuthorServiceInterface {
             config
         );
 
-        if (response.status == 404) {
+        if (response.status !== 200) {
             return undefined;
         }
 
         return response.data;
     }
 
-    async Delete(authorId: Number): Promise<boolean> {
+    async Delete(authorId: Number, accessToken: string): Promise<boolean> {
         const config: AxiosRequestConfig = {
+            headers: {
+                Authorization: `Bearer ${accessToken}`
+            },
             validateStatus: (status) => status >= 200 && status < 500,
         }
 
-        const response = await axios.delete<AuthorDTO>(
+        const response = await axios.delete(
             AuthorService.endpoint + `/${authorId}`,
             config
         );
 
-        if (response.status == 204) {
-            return true;
-        }
-
-        if (response.status == 404) {
-            return false;
-        }
-
-        return false
+        return response.status === 204;
     }
-
 }

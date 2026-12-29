@@ -1,3 +1,4 @@
+import {requireAccessToken} from "../../auth/require-access-token.ts";
 import type {CreateTitleDTO} from "../../../dto/title/create-title-dto.ts";
 import type {AuthorLookupDTO} from "../../../dto/author/author-lookup-dto.ts";
 import {AuthorService, type AuthorServiceInterface} from "../../../services/author-service.ts";
@@ -44,7 +45,7 @@ function createTitleDTO(
     return {
         name: titleNameInput.value.trim(),
         dateOfPublishing: titleDateOfPublishingInput.valueAsDate!.toISOString().slice(0, 10),
-        isbn: Number.parseInt(titleISBNInput.value),
+        isbn: titleISBNInput.value,
         genres: titleSelectedGenres.map(genre => genre.value),
         authors: titleSelectedAuthors.map(author => {
             return {
@@ -95,10 +96,15 @@ export async function init(): Promise<void> {
         throw new Error("Not every element is present!");
     }
 
+    const accessToken: string | undefined = requireAccessToken();
+    if (!accessToken) {
+        return;
+    }
+
     authorsCheckboxList!.innerHTML = renderAuthorCheckboxes(await getAllAuthors());
     publisherCheckboxList!.innerHTML = renderPublisherCheckboxes(await getAllPublishers());
 
-    const titleCreationSubject: SaveSubject<CreateTitleDTO> = new TitleSaveSubject()
+    const titleCreationSubject: SaveSubject<CreateTitleDTO> = new TitleSaveSubject(accessToken)
     const titleCreationObserver: SaveObserver = new SaveObserver((wasTitleCreated: Boolean) => {
         if (wasTitleCreated) {
             titleNameInput.value = "";

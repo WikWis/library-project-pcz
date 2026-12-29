@@ -1,8 +1,27 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import HomeCard from "../components/home/HomeCard.astro";
 ---
 <BaseLayout>
-    <h1>Strona główna</h1>
+    <h1>Witaj w bibliotece!</h1>
+    <p class="lead mb-4">Znajdź kolejną lekturę i zarezerwuj ją na wybrany termin.</p>
 
-    <p>Witaj na stronie głównej biblioteki!</p>
+    <div class="row g-4 gx-lg-5 pe-lg-4">
+        <div class="col-lg-6">
+            <HomeCard title="Katalog książek" href="/tytul" buttonMessage="Przeglądaj tytuły">
+                Przejrzyj tytuły i sprawdź, do jakich gatunków należą.
+                Jeśli masz ulubionego autora, zajrzyj na <a href="/autorzy">listę autorów</a>
+                i zobacz, które z jego książek znajdziesz w bibliotece.
+            </HomeCard>
+        </div>
+
+        <div class="col-lg-6">
+            <HomeCard title="Rezerwacje i wypożyczenia" href="/egzemplarz" buttonMessage="Zobacz egzemplarze">
+                Po zalogowaniu wybierz egzemplarz książki i podaj termin rezerwacji.
+                W zakładce „Moje rezerwacje” sprawdzisz status wypożyczeń
+                i anulujesz rezerwację, jeśli zmienisz plany.
+            </HomeCard>
+        </div>
+    </div>
+
 </BaseLayout>

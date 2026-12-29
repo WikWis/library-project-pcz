@@ -1,10 +1,43 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import ContactCard from "../components/contact/ContactCard.astro";
+
+interface Contact {
+    name: string,
+    imageUrl: string,
+    pageUrl: string,
+    description: string,
+}
+
+const contacts: Contact[] = [
+    {
+        name: "Jakub Siwek",
+        imageUrl: "https://github.com/Jasiv-Ekkub.png",
+        pageUrl: "https://github.com/Jasiv-Ekkub",
+        description: "Odpowiedzialny za koordynację projektu, podział obowiązków oraz generowanie dokumentacji. Zajmował się implementacją backendu, w tym obsługą autorów, wydawców oraz systemu rezerwacji i wypożyczeń.",
+    } as Contact,
+    {
+        name: "Edyta Jarząbek",
+        imageUrl: "https://github.com/ejarz.png",
+        pageUrl: "https://github.com/ejarz",
+        description: "Odpowiedzialna za implementację backendu, konfigurację bazy danych i AutoMappera. Zajmowała się systemem uwierzytelniania i autoryzacji użytkowników, obsługą tytułów i egzemplarzy oraz walidacją danych.",
+    } as Contact,
+    {
+        name: "Wiktor Wiśniewski",
+        imageUrl: "https://github.com/WikWis.png",
+        pageUrl: "https://github.com/WikWis",
+        description: "Odpowiedzialny za implementację frontendu, projektowanie interfejsu użytkownika oraz komunikację z REST API. Zajmował się konfiguracją środowiska Docker, automatyzacją migracji bazy danych, zarządzaniem repozytorium oraz testowaniem aplikacji.",
+    } as Contact,
+]
 ---
 <BaseLayout>
 
     <h1>Kontakt</h1>
 
-    <p>Witaj na stronie z kontaktami!</p>
+    {contacts.map((contact: Contact) => (
+            <ContactCard name={contact.name} imageUrl={contact.imageUrl} href={contact.pageUrl}>
+                {contact.description}
+            </ContactCard>
+    ))}
 
 </BaseLayout>

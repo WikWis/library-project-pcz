@@ -4,7 +4,7 @@ import Footer from "../components/footer/Footer.astro";
 import Menu from "../components/menu/Menu.astro";
 import MenuBrand from "../components/menu/MenuBrand.astro";
 import MenuItem from "../components/menu/MenuItem.astro";
-import MenuSearch from "../components/menu/MenuSearch.astro";
+import MenuItemUserData from "../components/menu/MenuItemUserData.astro";
 ---
 <!doctype html>
 <html lang="pl">
@@ -29,9 +29,14 @@ import MenuSearch from "../components/menu/MenuSearch.astro";
                 <MenuItem href="/autorzy">Autorzy</MenuItem>
                 <MenuItem href="/wydawca">Wydawcy</MenuItem>
                 <MenuItem href="/egzemplarz">Egzemplarze</MenuItem>
-                <MenuItem href="/o-nas">O nas</MenuItem>
+                <div class="librarian-only d-none">
+                    <MenuItem href="/rezerwacja">Rezerwacje</MenuItem>
+                </div>
+                <div class="reader-only d-none">
+                    <MenuItem href="/rezerwacja/moje">Moje rezerwacje</MenuItem>
+                </div>
                 <MenuItem href="/kontakt">Kontakt</MenuItem>
-                <MenuSearch/>
+                <MenuItemUserData/>
             </Menu>
         </div>
 

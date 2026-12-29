@@ -1,3 +1,4 @@
+import {requireAccessToken} from "../../auth/require-access-token.ts";
 import {AuthorService, type AuthorServiceInterface} from "../../../services/author-service.ts";
 import type {TitleLookupDTO} from "../../../dto/title/title-lookup-dto.ts";
 import type {AuthorDTO} from "../../../dto/author/author-dto.ts";
@@ -65,7 +66,13 @@ export async function init() {
     await setupPagination(pageSwitcher, previousButton, nextButton);
 
     confirmRemoveButton.onclick = async () => {
-        const isSaved: Boolean = await authorService.Delete(authorDto.authorId);
+
+        const accessToken: string | undefined = requireAccessToken();
+        if (!accessToken) {
+            return;
+        }
+
+        const isSaved: Boolean = await authorService.Delete(authorDto.authorId, accessToken);
         if (!isSaved) {
             errorAlert.classList.toggle("d-none", isSaved);
             return;

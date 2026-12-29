@@ -1,3 +1,4 @@
+import {requireAccessToken} from "../../auth/require-access-token.ts";
 import type {CreateAuthorDTO} from "../../../dto/author/create-author-dto.ts";
 import {AuthorSaveSubject} from "../../alert/author/author-save-subject.ts";
 import {InputValidSubject} from "../../alert/input/input-valid-subject.ts";
@@ -24,7 +25,11 @@ export async function init(): Promise<void> {
         throw new Error("Not every element is present!");
     }
 
-    const authorSaveSubject: AuthorSaveSubject = new AuthorSaveSubject()
+    const accessToken: string | undefined = requireAccessToken();
+    if (!accessToken) {
+        return;
+    }
+
     const authorSaveObserver: SaveObserver = new SaveObserver((wasAuthorCreated: Boolean) => {
         if (wasAuthorCreated) {
             nameInput.value = "";
@@ -33,7 +38,6 @@ export async function init(): Promise<void> {
         creationSuccessAlert.classList.toggle("d-none", !wasAuthorCreated);
         errorAlert.classList.toggle("d-none", wasAuthorCreated.valueOf());
     });
-    authorSaveSubject.attach(authorSaveObserver)
 
     const inputValidSubject: InputValidSubject = new InputValidSubject();
     const inputValidationObserver: InputValidObserver = new InputValidObserver((areInputsValid: Boolean) => {
@@ -53,7 +57,9 @@ export async function init(): Promise<void> {
             return;
         }
 
-        // Save Author
+        const authorSaveSubject: AuthorSaveSubject = new AuthorSaveSubject(accessToken);
+        authorSaveSubject.attach(authorSaveObserver);
+
         const authorDto: CreateAuthorDTO = createAuthorDTO(nameInput, surnameInput);
         await authorSaveSubject.saveElement(authorDto)
     };

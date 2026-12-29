@@ -7,8 +7,15 @@ export class PublisherUpdateSubject extends SaveSubject<UpdatePublisherDTO> {
 
     private readonly publisherService: PublisherServiceInterface = new PublisherService();
 
+    private readonly accessToken: string;
+
+    constructor(accessToken: string) {
+        super();
+        this.accessToken = accessToken;
+    }
+
     async saveElement(element: UpdatePublisherDTO): Promise<boolean> {
-        const savedPublisher: PublisherDTO | undefined = await this.publisherService.Update(element.publisherId, element);
+        const savedPublisher: PublisherDTO | undefined = await this.publisherService.Update(element.publisherId, element, this.accessToken);
 
         this._isCreated = savedPublisher !== undefined
         this.notify()

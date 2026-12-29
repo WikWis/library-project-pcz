@@ -1,3 +1,4 @@
+import {requireAccessToken} from "../../auth/require-access-token.ts";
 import {PublisherService, type PublisherServiceInterface} from "../../../services/publisher-service.ts";
 import {TitleService, type TitleServiceInterface} from "../../../services/title-service.ts";
 
@@ -72,7 +73,12 @@ export async function init(): Promise<void> {
     await setupPagination(pageSwitcher, previousButton, nextButton);
 
     confirmRemoveButton.onclick = async () => {
-        const isSaved: Boolean = await publisherService.Delete(publisherDto.publisherId);
+        const accessToken: string | undefined = requireAccessToken();
+        if (!accessToken) {
+            return;
+        }
+
+        const isSaved: Boolean = await publisherService.Delete(publisherDto.publisherId, accessToken);
         if (!isSaved) {
             errorAlert.classList.toggle("d-none", isSaved);
             return;
