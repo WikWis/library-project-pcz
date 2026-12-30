@@ -109,6 +109,7 @@ async function deleteBorrowing(borrowingId: number, accessToken: string): Promis
     window.location.href = "/rezerwacja";
 }
 
+/** Shows librarians which records they can confirm, mark as returned or delete based on their status. */
 export async function init() {
     const accessToken: string | undefined = requireAccessToken();
     if (!accessToken || confirmBorrowingButton === null || confirmButton === null ||

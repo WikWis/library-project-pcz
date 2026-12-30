@@ -29,6 +29,7 @@ function createBorrowingDTO(pieceId: number, startDateInput: HTMLInputElement, e
     };
 }
 
+/** Loads the selected copy and enables the reservation form only if the copy is in good condition. */
 export async function init(): Promise<void> {
     const accessToken: string | undefined = requireAccessToken();
     if (!accessToken) {

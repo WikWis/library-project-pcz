@@ -36,6 +36,7 @@ function setUpAstroElements(titleDto: TitleDTO) {
     editButton!.href = `/tytul/edytuj?id=${titleDto.titleId.toString()}`
 }
 
+/** Displays the title, authors and publisher, sets the edit link and handles deletion. */
 export async function init() {
     const accessToken: string | undefined = requireAccessToken();
     if (!accessToken) {

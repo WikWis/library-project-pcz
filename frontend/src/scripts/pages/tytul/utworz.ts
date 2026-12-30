@@ -91,6 +91,7 @@ async function getAllPublishers(pageSize = 100): Promise<PublisherLookupDTO[]> {
     return publishers;
 }
 
+/** Loads authors and publishers and sets up the form for adding a title to the catalog. */
 export async function init(): Promise<void> {
     if (!titleNameInput || !titleDateOfPublishingInput || !titleISBNInput || !createTitleButton || !creationSuccessAlert || !errorAlert) {
         throw new Error("Not every element is present!");

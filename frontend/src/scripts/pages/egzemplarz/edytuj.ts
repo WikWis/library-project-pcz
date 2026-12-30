@@ -104,6 +104,7 @@ function setupSubmitButton(id: number, elements: PieceFormElements, updateSubjec
     };
 }
 
+/** Loads the selected copy and lets a librarian update its condition. */
 export async function init(): Promise<void> {
     const accessToken: string | undefined = requireAccessToken();
     if (!accessToken) {

@@ -35,6 +35,7 @@ function setUpAstroElements(pieceDto: PieceDTO) {
     editButton!.href = `/egzemplarz/edytuj?id=${pieceDto.pieceId}`
 }
 
+/** Shows the copy and its borrowing history, sets the edit link and handles deletion. */
 export async function init() {
     const accessToken: string | undefined = requireAccessToken();
     if (!accessToken || confirmRemoveButton === null || errorAlert === null) {

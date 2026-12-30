@@ -118,6 +118,7 @@ function setupSubmitButton(id: Number, elements: AuthorFormElements, updateSubje
     };
 }
 
+/** Fills the edit form with the author's name and sets up validation and saving. */
 export async function init(): Promise<void> {
     // Prepare author update
     const accessToken: string | undefined = requireAccessToken();

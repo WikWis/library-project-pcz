@@ -39,6 +39,7 @@ async function getAllTitles(pageSize = 100): Promise<TitleLookupDTO[]> {
     return titles;
 }
 
+/** Loads the available titles and sets up the form for adding a physical copy. */
 export async function init(): Promise<void> {
     if (!titleIdInput || !titleCheckboxList || !stateInput || !createPieceButton || !creationSuccessAlert || !errorAlert) {
         throw new Error("Not every element is present!");

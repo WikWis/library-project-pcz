@@ -35,6 +35,7 @@ const pageDataProvider: PageDataProviderInterface<TitleLookupDTO> = new class im
 
 const pageSwitcher: PageSwitcher<TitleLookupDTO> = new PageSwitcher<TitleLookupDTO>(pageDataProvider, pageRenderer, publishersTableDiv)
 
+/** Loads the catalog table and sets up page navigation. */
 export async function init() {
     if (previousButton === null || nextButton === null) {
         throw new Error("No all elements needed are present.");

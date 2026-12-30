@@ -20,6 +20,7 @@ function createLoginDTO(emailInput: HTMLInputElement, passwordInput: HTMLInputEl
     } as LoginDTO;
 }
 
+/** Sets up login validation and updates the saved token and user menu after the API responds. */
 export async function init(): Promise<void> {
 
     if (emailInput === null || passwordInput === null || loginButton === null || successAlert === null || errorAlert === null) {

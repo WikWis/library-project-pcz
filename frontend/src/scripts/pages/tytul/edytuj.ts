@@ -242,6 +242,7 @@ function setupSubmitButton(id: Number, elements: TitleFormElements, updateSubjec
 }
 
 // Initialization
+/** Fills the form with the current title details and sets up validation and saving. */
 export async function init(): Promise<void> {
     const elements: TitleFormElements = getFormElements();
 

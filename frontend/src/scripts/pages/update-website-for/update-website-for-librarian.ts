@@ -2,6 +2,7 @@ import {AccessTokenStorage, type AccessTokenStorageInterface} from "../../../sto
 
 const accessTokenStorage: AccessTokenStorageInterface = new AccessTokenStorage();
 
+/** Shows or hides `.librarian-only` elements based on the user's role. */
 export function updateWebsiteForLibrarian(): void {
     const isLibrarian: boolean = accessTokenStorage.hasRole("librarian");
     document.querySelectorAll<HTMLElement>(".librarian-only").forEach(item => {

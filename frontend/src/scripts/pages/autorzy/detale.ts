@@ -39,6 +39,7 @@ function setUpAstroElements(authorDto: AuthorDTO) {
     editButton!.href = `/autorzy/edytuj?id=${authorDto.authorId.toString()}`
 }
 
+/** Displays the author and their titles, sets up pagination and handles author deletion. */
 export async function init() {
     if (authorTitlesList === null || previousButton === null || nextButton === null || errorAlert === null) {
         throw new Error("No all elements needed are present.");

@@ -110,6 +110,7 @@ const pageRenderer: PageRendererInterface<BorrowingDTO> = new class implements P
     }
 }
 
+/** Lists the reader's reservations and loans and enables cancellation for reserved copies. */
 export async function init(): Promise<void> {
     if (reservationTableDiv === null || previousButton === null || nextButton === null ||
         reservations === null || accessAlert === null || loadAlert === null || confirmCancelButton === null) {

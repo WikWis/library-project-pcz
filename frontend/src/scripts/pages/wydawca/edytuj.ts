@@ -125,6 +125,7 @@ function setupSubmitButton(id: Number, elements: PublisherFormElements, updateSu
 }
 
 // Initialization
+/** Fills the edit form with the publisher's name and sets up validation and saving. */
 export async function init(): Promise<void> {
     const elements: PublisherFormElements = getFormElements();
 

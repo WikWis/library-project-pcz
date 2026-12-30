@@ -19,6 +19,7 @@ function createAuthorDTO(nameInput: HTMLInputElement, surnameInput: HTMLInputEle
     } as CreateAuthorDTO;
 }
 
+/** Sets up the new author form to check both name fields and save the author. */
 export async function init(): Promise<void> {
 
     if (nameInput === null || surnameInput === null || createAuthorButton === null || creationSuccessAlert === null || errorAlert === null) {

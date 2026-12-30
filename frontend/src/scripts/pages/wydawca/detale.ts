@@ -57,6 +57,7 @@ const pageRenderer: PageRendererInterface<TitleLookupDTO> = new class implements
     }
 }
 
+/** Shows publisher details and handles deletion. The title list includes the entire catalog. */
 export async function init(): Promise<void> {
     const id: Number = Number.parseInt(pathId ?? "0")
     const publisherDto: PublisherDTO | undefined = await publisherService.Details(id)

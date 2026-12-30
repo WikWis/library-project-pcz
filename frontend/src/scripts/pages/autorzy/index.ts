@@ -27,6 +27,7 @@ const pageRenderer: PageRendererInterface<AuthorLookupDTO> = new class implement
     }
 }
 
+/** Loads the author table and sets up page navigation. */
 export async function init() {
     if (authorsTableDiv === null || previousButton === null || nextButton === null) {
         throw new Error("No all elements needed are present.");

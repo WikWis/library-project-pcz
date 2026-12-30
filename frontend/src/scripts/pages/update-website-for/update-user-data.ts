@@ -4,6 +4,7 @@ import {updateWebsiteForReader} from "./update-website-for-renderer.ts";
 
 const accessTokenStorage: AccessTokenStorageInterface = new AccessTokenStorage();
 
+/** Updates the guest menu, user email and role-specific controls using the stored access token. */
 export function updateUserData(): void {
     const isLoggedIn: boolean = accessTokenStorage.getAccessToken() !== undefined;
 

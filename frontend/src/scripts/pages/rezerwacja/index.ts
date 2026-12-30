@@ -83,6 +83,7 @@ const pageRenderer: PageRendererInterface<BorrowingDTO> = new class implements P
     }
 }
 
+/** Shows librarians a paginated list of reservations, active loans and returns. */
 export async function init() {
     if (reservationTableDiv === null || previousButton === null || nextButton === null ||
         reservations === null || accessAlert === null || loadAlert === null) {

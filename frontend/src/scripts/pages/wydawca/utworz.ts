@@ -19,6 +19,7 @@ function createPublisherDTO(nameInput: HTMLInputElement): CreatePublisherDTO {
     } as CreatePublisherDTO;
 }
 
+/** Sets up the new publisher form to check the name and save the publisher. */
 export async function init(): Promise<void> {
 
     if (nameInput === null || creationSuccessAlert === null || errorAlert === null || createPublisherButton === null) {

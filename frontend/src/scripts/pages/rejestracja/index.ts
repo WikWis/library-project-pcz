@@ -19,6 +19,7 @@ function createRegisterDTO(emailInput: HTMLInputElement, passwordInput: HTMLInpu
     };
 }
 
+/** Sets up the registration form to check that passwords match before creating a reader account. */
 export async function init(): Promise<void> {
 
     if (registerForm === null || emailInput === null || passwordInput === null || confirmPasswordInput === null || successAlert === null || errorAlert === null) {

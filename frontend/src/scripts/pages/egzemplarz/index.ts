@@ -18,6 +18,7 @@ const pageRenderer: PageRendererInterface<PieceDTO> = new class implements PageR
     }
 }
 
+/** Loads copy details for each page and sets up navigation in the inventory table. */
 export async function init() {
     if (pieceTableDiv === null || previousButton === null || nextButton === null) {
         throw new Error("No all elements needed are present.");

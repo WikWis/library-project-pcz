@@ -2,6 +2,7 @@ import {AccessTokenStorage, type AccessTokenStorageInterface} from "../../../sto
 
 const accessTokenStorage: AccessTokenStorageInterface = new AccessTokenStorage();
 
+/** Shows or hides `.reader-only` elements based on the user's role. */
 export function updateWebsiteForReader(): void {
     const isReader: boolean = accessTokenStorage.hasRole("reader");
     document.querySelectorAll<HTMLElement>(".reader-only").forEach(item => {

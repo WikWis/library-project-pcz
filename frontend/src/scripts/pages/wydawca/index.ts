@@ -27,6 +27,7 @@ const pageRenderer: PageRendererInterface<PublisherLookupDTO> = new class implem
     }
 }
 
+/** Loads the publisher table and sets up page navigation. */
 export async function init() {
     if (publishersTableDiv === null || previousButton === null || nextButton === null) {
         throw new Error("No all elements needed are present.");
