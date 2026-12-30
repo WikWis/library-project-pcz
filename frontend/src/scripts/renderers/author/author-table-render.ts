@@ -8,6 +8,7 @@ function renderAuthorTableRow(authorLookupDTO: AuthorLookupDTO): string {
                 </tr>`
 }
 
+/** Builds a table of author names with links to their details. */
 export function renderAuthorTable(authorLookupDTOS: AuthorLookupDTO[]): string {
     const tableRows: string = authorLookupDTOS.map(renderAuthorTableRow).join("\n");
 

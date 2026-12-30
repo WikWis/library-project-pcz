@@ -13,6 +13,7 @@ function renderTitleCheckbox(title: TitleLookupDTO): string {
             </div>`;
 }
 
+/** Builds radio buttons for selecting one title and shows the ISBN when available. */
 export function renderTitleCheckboxes(titles: TitleLookupDTO[]): string {
     return titles.map(renderTitleCheckbox).join("<br>");
 }

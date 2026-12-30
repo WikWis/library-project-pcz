@@ -16,6 +16,7 @@ function renderPieceTableRow(pieceDTO: PieceDTO): string {
             </tr>`
 }
 
+/** Lists copies by title and condition with links to their borrowing history and reservation form. */
 export function renderPieceTable(pieceDTOS: PieceDTO[]): string {
     const tableRows: string = pieceDTOS.map(renderPieceTableRow).join("\n");
 

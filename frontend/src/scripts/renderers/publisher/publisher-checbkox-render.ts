@@ -16,6 +16,7 @@ function renderPublisherCheckbox(publisherLookupDTO: PublisherLookupDTO): string
     `;
 }
 
+/** Builds radio buttons for selecting a single publisher. */
 export function renderPublisherCheckboxes(publisherLookupDTOS: PublisherLookupDTO[]): string {
     return publisherLookupDTOS.map(renderPublisherCheckbox).join("<br>")
 }

@@ -18,6 +18,7 @@ function renderTitle(titleLookupDTO: TitleLookupDTO): string {
     `
 }
 
+/** Lists titles with their IDs and publication dates, or shows a message if the list is empty. */
 export function renderTitlesGroupList(titleLookUpDTOs: TitleLookupDTO[]): string {
     if (titleLookUpDTOs.length === 0) {
         return `

@@ -16,6 +16,7 @@ function renderAuthorCheckbox(authorLookupDTO: AuthorLookupDTO): string {
     `;
 }
 
+/** Builds checkboxes for selecting one or more authors by ID. */
 export function renderAuthorCheckboxes(authorLookupDTOS: AuthorLookupDTO[]): string {
     return authorLookupDTOS.map(renderAuthorCheckbox).join("<br>")
 }

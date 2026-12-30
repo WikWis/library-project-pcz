@@ -10,6 +10,7 @@ function renderTitleTableRow(titleLookupDTO: TitleLookupDTO): string {
                 </tr>`
 }
 
+/** Builds a table of titles with ISBNs, genres and links to title details. */
 export function renderTitleTable(titleLookupDTO: TitleLookupDTO[]): string {
     const tableRows: string = titleLookupDTO.map(renderTitleTableRow).join("\n");
 

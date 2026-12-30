@@ -8,6 +8,7 @@ function renderPublisherTableRow(publisherLookupDTO: PublisherLookupDTO): string
             </tr>`
 }
 
+/** Builds a table of publishers with links to their lists of titles. */
 export function renderPublisherTable(publisherLookupDTOS: PublisherLookupDTO[]): string {
     const tableRows: string = publisherLookupDTOS.map(renderPublisherTableRow).join("\n");
 

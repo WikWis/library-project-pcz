@@ -1,5 +1,6 @@
 import type {PageSwitcher} from "./page-switcher.ts";
 
+/** Loads the initial page and sets up navigation. Next is disabled on pages with fewer than ten items. */
 export async function setupPagination(
     pageSwitcher: PageSwitcher<any>,
     previousButton: HTMLButtonElement,

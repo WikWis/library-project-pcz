@@ -41,6 +41,7 @@ function renderReservationTableRowUser(borrowing: BorrowingDTO, titleNames: Map<
     </tr>`;
 }
 
+/** Builds a table of reservations and loans with action buttons for readers or detail links for librarians. */
 export function renderReservationTable(borrowings: BorrowingDTO[], titleNames: Map<number, string>, isReader: boolean): string {
     const tableRows: string = borrowings.map(borrowing =>
         isReader ? renderReservationTableRowUser(borrowing, titleNames) : renderReservationTableRowLibrarian(borrowing, titleNames)
